@@ -1,0 +1,27 @@
+{
+  "name": "skilllink-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SkillLink 校园技能互助社区后端 API（Express + JSON 文件数据库）",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js --force",
+    "migrate:projects": "node scripts/migrate-project-demands.mjs",
+    "migrate:projects:apply": "node scripts/migrate-project-demands.mjs --apply",
+    "smoke": "node scripts/smoke-test.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.1"
+  }
+}

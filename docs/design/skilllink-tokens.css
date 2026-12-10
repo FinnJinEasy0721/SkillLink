@@ -1,0 +1,365 @@
+/* =========================================================
+   SkillLink Design Tokens · v1.0
+   大学生技能互助平台 Web 设计系统
+   基准：桌面 1440 / 容器 1200 / 移动 390
+   说明：断点无法直接用于媒体查询变量，实际实现使用下方注释中的断点。
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* -------------------------------------------------------
+     Brand · Indigo
+     ------------------------------------------------------- */
+  --sl-color-indigo-50: #eef2ff;
+  --sl-color-indigo-100: #e0e7ff;
+  --sl-color-indigo-200: #c7d2fe;
+  --sl-color-indigo-300: #a5b4fc;
+  --sl-color-indigo-400: #818cf8;
+  --sl-color-indigo-500: #6366f1;
+  --sl-color-indigo-600: #4f46e5;
+  --sl-color-indigo-700: #4338ca;
+  --sl-color-indigo-800: #3730a3;
+  --sl-color-indigo-900: #312e81;
+  --sl-color-indigo-950: #1e1b4b;
+
+  /* Brand · Violet */
+  --sl-color-violet-50: #f5f3ff;
+  --sl-color-violet-100: #ede9fe;
+  --sl-color-violet-200: #ddd6fe;
+  --sl-color-violet-500: #8b5cf6;
+  --sl-color-violet-600: #7c3aed;
+  --sl-color-violet-700: #6d28d9;
+
+  /* -------------------------------------------------------
+     Neutral
+     ------------------------------------------------------- */
+  --sl-color-white: #ffffff;
+  --sl-color-neutral-25: #fcfcfd;
+  --sl-color-neutral-50: #f8fafc;
+  --sl-color-neutral-100: #f1f5f9;
+  --sl-color-neutral-200: #e2e8f0;
+  --sl-color-neutral-300: #cbd5e1;
+  --sl-color-neutral-400: #94a3b8;
+  --sl-color-neutral-500: #64748b;
+  --sl-color-neutral-600: #475569;
+  --sl-color-neutral-700: #334155;
+  --sl-color-neutral-800: #1e293b;
+  --sl-color-neutral-900: #0f172a;
+
+  /* -------------------------------------------------------
+     Semantic · Surface
+     ------------------------------------------------------- */
+  --sl-color-bg-canvas: #f8fafc;
+  --sl-color-bg-surface: var(--sl-color-white);
+  --sl-color-bg-subtle: var(--sl-color-neutral-100);
+  --sl-color-bg-hover: var(--sl-color-neutral-50);
+  --sl-color-bg-brand-soft: var(--sl-color-indigo-50);
+  --sl-color-bg-brand-softer: var(--sl-color-violet-50);
+  --sl-color-bg-disabled: var(--sl-color-neutral-100);
+  --sl-color-bg-inverse: var(--sl-color-neutral-900);
+  --sl-color-overlay: rgba(15, 23, 42, 0.48);
+
+  /* -------------------------------------------------------
+     Semantic · Text
+     ------------------------------------------------------- */
+  --sl-color-text-primary: var(--sl-color-neutral-900);
+  --sl-color-text-secondary: var(--sl-color-neutral-600);
+  --sl-color-text-tertiary: var(--sl-color-neutral-500);
+  --sl-color-text-disabled: var(--sl-color-neutral-400);
+  --sl-color-text-placeholder: var(--sl-color-neutral-500);
+  --sl-color-text-inverse: var(--sl-color-white);
+  --sl-color-text-on-brand: var(--sl-color-white);
+  --sl-color-text-link: var(--sl-color-indigo-600);
+  --sl-color-text-link-hover: var(--sl-color-indigo-700);
+
+  /* -------------------------------------------------------
+     Semantic · Border
+     ------------------------------------------------------- */
+  --sl-color-border-subtle: #eef1f6;
+  --sl-color-border-default: #e3e7ef;
+  --sl-color-border-strong: #cfd6e4;
+  --sl-color-border-brand: var(--sl-color-indigo-200);
+  --sl-color-border-disabled: var(--sl-color-neutral-300);
+
+  /* -------------------------------------------------------
+     Semantic · Interactive
+     ------------------------------------------------------- */
+  --sl-color-primary: var(--sl-color-indigo-600);
+  --sl-color-primary-hover: var(--sl-color-indigo-700);
+  --sl-color-primary-active: var(--sl-color-indigo-800);
+  --sl-color-primary-soft: var(--sl-color-indigo-50);
+  --sl-color-primary-soft-hover: var(--sl-color-indigo-100);
+  --sl-color-primary-border: var(--sl-color-indigo-200);
+  --sl-color-focus-ring: rgba(79, 70, 229, 0.24);
+  --sl-color-selection: var(--sl-color-indigo-100);
+
+  /* -------------------------------------------------------
+     Semantic · Status
+     ------------------------------------------------------- */
+  --sl-color-success: #059669;
+  --sl-color-success-soft: #ecfdf5;
+  --sl-color-success-strong: #047857;
+  --sl-color-warning: #f59e0b;
+  --sl-color-warning-soft: #fffbeb;
+  --sl-color-warning-strong: #b45309;
+  --sl-color-danger: #dc2626;
+  --sl-color-danger-soft: #fef2f2;
+  --sl-color-danger-strong: #b91c1c;
+  --sl-color-info: #2563eb;
+  --sl-color-info-soft: #eff6ff;
+  --sl-color-info-strong: #1d4ed8;
+  --sl-color-rating: #f59e0b;
+  --sl-color-rating-soft: #fffbeb;
+
+  /* -------------------------------------------------------
+     Skill categories
+     ------------------------------------------------------- */
+  --sl-color-category-tech-text: #1d4ed8;
+  --sl-color-category-tech-bg: #eff6ff;
+  --sl-color-category-tech-border: #bfdbfe;
+
+  --sl-color-category-design-text: #6d28d9;
+  --sl-color-category-design-bg: #f5f3ff;
+  --sl-color-category-design-border: #ddd6fe;
+
+  --sl-color-category-content-text: #be185d;
+  --sl-color-category-content-bg: #fdf2f8;
+  --sl-color-category-content-border: #fbcfe8;
+
+  --sl-color-category-business-text: #b45309;
+  --sl-color-category-business-bg: #fffbeb;
+  --sl-color-category-business-border: #fde68a;
+
+  --sl-color-category-language-text: #0f766e;
+  --sl-color-category-language-bg: #f0fdfa;
+  --sl-color-category-language-border: #99f6e4;
+
+  --sl-color-category-campus-text: #15803d;
+  --sl-color-category-campus-bg: #f0fdf4;
+  --sl-color-category-campus-border: #bbf7d0;
+
+  /* -------------------------------------------------------
+     Data visualization
+     ------------------------------------------------------- */
+  --sl-chart-1: #4f46e5;
+  --sl-chart-2: #8b5cf6;
+  --sl-chart-3: #06b6d4;
+  --sl-chart-4: #f59e0b;
+  --sl-chart-5: #ec4899;
+  --sl-chart-6: #059669;
+
+  /* -------------------------------------------------------
+     Typography
+     ------------------------------------------------------- */
+  --sl-font-sans: "Inter", "HarmonyOS Sans SC", "PingFang SC",
+    "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --sl-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+
+  --sl-font-weight-regular: 400;
+  --sl-font-weight-medium: 500;
+  --sl-font-weight-semibold: 600;
+  --sl-font-weight-bold: 700;
+
+  --sl-tracking-tight: -0.02em;
+  --sl-tracking-snug: -0.01em;
+  --sl-tracking-wide: 0.06em;
+
+  /* Type scale · desktop */
+  --sl-text-display-size: 40px;
+  --sl-text-display-line: 48px;
+  --sl-text-display-weight: var(--sl-font-weight-bold);
+
+  --sl-text-h1-size: 32px;
+  --sl-text-h1-line: 40px;
+  --sl-text-h1-weight: var(--sl-font-weight-bold);
+
+  --sl-text-h2-size: 24px;
+  --sl-text-h2-line: 32px;
+  --sl-text-h2-weight: var(--sl-font-weight-bold);
+
+  --sl-text-h3-size: 20px;
+  --sl-text-h3-line: 28px;
+  --sl-text-h3-weight: var(--sl-font-weight-semibold);
+
+  --sl-text-h4-size: 18px;
+  --sl-text-h4-line: 26px;
+  --sl-text-h4-weight: var(--sl-font-weight-semibold);
+
+  --sl-text-body-lg-size: 18px;
+  --sl-text-body-lg-line: 28px;
+  --sl-text-body-size: 16px;
+  --sl-text-body-line: 26px;
+  --sl-text-body-sm-size: 14px;
+  --sl-text-body-sm-line: 22px;
+  --sl-text-caption-size: 12px;
+  --sl-text-caption-line: 18px;
+  --sl-text-overline-size: 12px;
+  --sl-text-overline-line: 16px;
+  --sl-text-stat-size: 28px;
+  --sl-text-stat-line: 36px;
+
+  /* -------------------------------------------------------
+     Spacing · 4px grid
+     ------------------------------------------------------- */
+  --sl-space-1: 4px;
+  --sl-space-2: 8px;
+  --sl-space-3: 12px;
+  --sl-space-4: 16px;
+  --sl-space-5: 20px;
+  --sl-space-6: 24px;
+  --sl-space-8: 32px;
+  --sl-space-10: 40px;
+  --sl-space-12: 48px;
+  --sl-space-16: 64px;
+  --sl-space-20: 80px;
+  --sl-space-24: 96px;
+
+  /* -------------------------------------------------------
+     Layout
+     ------------------------------------------------------- */
+  --sl-container-max: 1200px;
+  --sl-page-gutter: 32px;
+  --sl-grid-gutter: 24px;
+  --sl-sidebar-width: 232px;
+  --sl-chat-list-width: 320px;
+  --sl-form-max: 720px;
+  --sl-reading-max: 720px;
+  --sl-auth-form-width: 400px;
+  --sl-modal-width: 560px;
+  --sl-header-height: 72px;
+  --sl-bottom-nav-height: 64px;
+  --sl-section-gap: 48px;
+  --sl-card-padding: 24px;
+
+  /* Breakpoints for documentation / JS:
+     xs < 480 | sm 480 | md 768 | lg 1024 | xl 1280 | 2xl 1440 */
+  --sl-breakpoint-sm: 480px;
+  --sl-breakpoint-md: 768px;
+  --sl-breakpoint-lg: 1024px;
+  --sl-breakpoint-xl: 1280px;
+  --sl-breakpoint-2xl: 1440px;
+
+  /* -------------------------------------------------------
+     Radii
+     ------------------------------------------------------- */
+  --sl-radius-xs: 4px;
+  --sl-radius-sm: 8px;
+  --sl-radius-md: 10px;
+  --sl-radius-lg: 12px;
+  --sl-radius-xl: 16px;
+  --sl-radius-2xl: 20px;
+  --sl-radius-full: 9999px;
+
+  /* -------------------------------------------------------
+     Shadows
+     ------------------------------------------------------- */
+  --sl-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sl-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --sl-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --sl-shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.12);
+  --sl-shadow-brand: 0 8px 24px rgba(79, 70, 229, 0.18);
+  --sl-shadow-focus: 0 0 0 3px var(--sl-color-focus-ring);
+
+  /* -------------------------------------------------------
+     Component sizing
+     ------------------------------------------------------- */
+  --sl-button-height-xs: 28px;
+  --sl-button-height-sm: 32px;
+  --sl-button-height-md: 40px;
+  --sl-button-height-lg: 48px;
+  --sl-input-height: 44px;
+  --sl-icon-size-sm: 16px;
+  --sl-icon-size-md: 20px;
+  --sl-icon-size-lg: 24px;
+  --sl-touch-target: 44px;
+  --sl-avatar-sm: 32px;
+  --sl-avatar-md: 40px;
+  --sl-avatar-lg: 64px;
+  --sl-avatar-xl: 96px;
+
+  /* -------------------------------------------------------
+     Motion
+     ------------------------------------------------------- */
+  --sl-duration-fast: 120ms;
+  --sl-duration-base: 180ms;
+  --sl-duration-slow: 240ms;
+  --sl-duration-modal: 220ms;
+  --sl-duration-toast: 200ms;
+  --sl-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sl-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* -------------------------------------------------------
+     Z-index
+     ------------------------------------------------------- */
+  --sl-z-base: 0;
+  --sl-z-sticky: 100;
+  --sl-z-dropdown: 200;
+  --sl-z-overlay: 900;
+  --sl-z-modal: 1000;
+  --sl-z-toast: 1100;
+  --sl-z-tooltip: 1200;
+}
+
+/* Tablet and below */
+@media (max-width: 1023px) {
+  :root {
+    --sl-page-gutter: 32px;
+    --sl-grid-gutter: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  :root {
+    --sl-page-gutter: 24px;
+    --sl-grid-gutter: 16px;
+    --sl-header-height: 56px;
+    --sl-section-gap: 32px;
+    --sl-card-padding: 20px;
+    --sl-input-height: 48px;
+    --sl-modal-width: 100%;
+
+    --sl-text-display-size: 32px;
+    --sl-text-display-line: 40px;
+    --sl-text-h1-size: 28px;
+    --sl-text-h1-line: 36px;
+    --sl-text-h2-size: 24px;
+    --sl-text-h2-line: 32px;
+    --sl-text-h3-size: 20px;
+    --sl-text-h3-line: 28px;
+    --sl-text-h4-size: 18px;
+    --sl-text-h4-line: 26px;
+    --sl-text-body-lg-size: 16px;
+    --sl-text-body-lg-line: 26px;
+    --sl-text-stat-size: 24px;
+    --sl-text-stat-line: 32px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 479px) {
+  :root {
+    --sl-page-gutter: 16px;
+    --sl-card-padding: 16px;
+  }
+}
+
+/* Wide desktop */
+@media (min-width: 1280px) {
+  :root {
+    --sl-page-gutter: 40px;
+  }
+}
+
+/* Accessibility: reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sl-duration-fast: 0.01ms;
+    --sl-duration-base: 0.01ms;
+    --sl-duration-slow: 0.01ms;
+    --sl-duration-modal: 0.01ms;
+    --sl-duration-toast: 0.01ms;
+  }
+}

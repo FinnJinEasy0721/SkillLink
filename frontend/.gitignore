@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.chrome-profile/
+_*.mjs
+_metrics.json
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

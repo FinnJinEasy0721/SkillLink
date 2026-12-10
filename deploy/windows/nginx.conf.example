@@ -1,0 +1,64 @@
+# Nginx for Windows (optional alternative to the built-in static hosting).
+#
+# Use this only if you prefer Nginx in front. In backend\.env you must then set:
+#   SERVE_FRONTEND=false
+#   PORT=3000
+#   TRUST_PROXY=1
+#
+# Put the following into conf/nginx.conf (or a file included from it) and
+# reload with: nginx.exe -s reload
+
+worker_processes 1;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+    sendfile      on;
+    keepalive_timeout 65;
+    client_max_body_size 10m;
+
+    # gzip for static assets
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    server {
+        listen 80;
+        server_name _;
+
+        # Built frontend
+        root "C:/SkillLink/frontend/dist";
+        index index.html;
+
+        # API and uploaded files go to Node
+        location /api/ {
+            proxy_pass http://127.0.0.1:3000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        location /uploads/ {
+            proxy_pass http://127.0.0.1:3000;
+            proxy_set_header Host $host;
+            expires 7d;
+        }
+
+        # Hashed assets can be cached for a long time
+        location /assets/ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+
+        # SPA history fallback
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}

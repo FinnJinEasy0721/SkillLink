@@ -1,0 +1,31 @@
+# Caddy 2 configuration for SkillLink on Windows (automatic HTTPS).
+#
+# Prerequisites:
+#   1. A domain whose A record points to this server's public IP.
+#   2. Cloud security group allows 80 and 443.
+#   3. backend\.env uses PORT=3000 and TRUST_PROXY=1 (Caddy is in front).
+#   4. Caddy is installed as a Windows service (caddy run / sc.exe or `caddy start`).
+#
+# Save this file as C:\SkillLink\Caddyfile and run: caddy run --config C:\SkillLink\Caddyfile
+
+skilllink.example.com {
+	encode gzip zstd
+
+	# Uploaded files and JSON API are all served by the Node process.
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Real-IP {remote_host}
+	}
+
+	log {
+		output file C:\SkillLink\logs\caddy-access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format console
+	}
+}
+
+# Optional: redirect the bare IP to the domain (or drop this block).
+# http://1.2.3.4 {
+# 	redir https://skilllink.example.com{uri} permanent
+# }

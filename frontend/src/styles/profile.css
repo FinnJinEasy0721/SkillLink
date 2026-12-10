@@ -1,0 +1,965 @@
+/* ---------------------------------------------------------
+   SkillLink · 个人主页（/me 与 /users/:id 共用）
+   仅新增本页所需样式，复用 global.css 的 token、按钮、卡片与表单
+   --------------------------------------------------------- */
+
+.profile-container {
+  padding-top: 26px;
+  padding-bottom: 84px;
+}
+
+/* ---------- 加载 / 错误 ---------- */
+.profile-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 260px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.profile-loading__spin {
+  animation: profile-spin 0.9s linear infinite;
+}
+
+@keyframes profile-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.profile-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 54px 24px;
+  color: var(--muted);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.profile-error svg {
+  color: var(--danger);
+}
+
+.profile-error strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.profile-error span {
+  font-size: 12px;
+}
+
+.profile-error .btn {
+  margin-top: 6px;
+}
+
+.profile-offline {
+  margin-top: 14px;
+}
+
+/* ---------- 资料横幅 ---------- */
+.profile-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 28px 22px;
+  background:
+    linear-gradient(135deg, rgba(57, 120, 246, 0.09), rgba(128, 103, 232, 0.07) 55%, rgba(255, 255, 255, 0)),
+    var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-banner__glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.profile-banner__glow--one {
+  top: -80px;
+  right: -40px;
+  width: 240px;
+  height: 240px;
+  background: rgba(57, 120, 246, 0.08);
+}
+
+.profile-banner__glow--two {
+  right: 12%;
+  bottom: -230px;
+  width: 260px;
+  height: 260px;
+  background: rgba(128, 103, 232, 0.035);
+}
+
+.profile-banner__identity {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.profile-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 10px 26px rgba(38, 62, 103, 0.16);
+}
+
+.profile-avatar > img,
+.profile-avatar > .avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar__edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: var(--brand);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(57, 120, 246, 0.35);
+}
+
+.profile-avatar__edit:hover {
+  background: var(--brand-hover);
+}
+
+.profile-banner__text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.profile-banner__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-banner__name-row h1 {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.profile-badge--verified {
+  color: var(--success-dark);
+  background: var(--success-soft);
+}
+
+.profile-badge--pending {
+  color: var(--warning-dark);
+  background: var(--warning-soft);
+}
+
+.profile-badge--rejected,
+.profile-badge--none {
+  color: var(--muted-strong);
+  background: #f1f4f9;
+}
+
+.profile-banner__meta {
+  margin-top: 6px;
+  color: var(--muted-strong);
+  font-size: 12px;
+}
+
+.profile-banner__bio {
+  max-width: 620px;
+  margin-top: 9px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+.profile-banner__edit {
+  flex: 0 0 auto;
+  margin-top: 6px;
+}
+
+.profile-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--border-strong);
+  list-style: none;
+}
+
+.profile-stats li {
+  display: grid;
+  grid-template-columns: 26px auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0 9px;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+
+.profile-stats li:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.profile-stats__icon {
+  display: inline-flex;
+  grid-row: span 2;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: 8px;
+}
+
+.profile-stats strong {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.profile-stats__label {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* ---------- Tab ---------- */
+.profile-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 5px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+  scrollbar-width: none;
+}
+
+.profile-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  color: var(--muted-strong);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.profile-tab:hover {
+  color: var(--ink);
+  background: #f4f7fc;
+}
+
+.profile-tab.is-active {
+  color: #fff;
+  background: var(--brand);
+  box-shadow: 0 6px 16px rgba(57, 120, 246, 0.24);
+}
+
+.profile-tab > span {
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--muted);
+  background: #eef2f9;
+  border-radius: 999px;
+}
+
+.profile-tab.is-active > span {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ---------- 面板 ---------- */
+.profile-panel {
+  margin-top: 20px;
+  padding: 22px 24px 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-xs);
+}
+
+.profile-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.profile-panel__head h2 {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.profile-panel__head p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.profile-panel .skill-grid,
+.profile-panel .demand-grid {
+  margin-top: 16px;
+}
+
+/* 面板内的卡片操作条 */
+.profile-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-item > .skill-card,
+.profile-item > .demand-card {
+  flex: 1;
+}
+
+.profile-item__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.profile-item__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  color: var(--muted-strong);
+  background: #f5f7fb;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.profile-item__actions button:hover {
+  color: var(--brand);
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+}
+
+.profile-item__actions button.is-danger:hover {
+  color: var(--danger-dark);
+  border-color: #f6cfcf;
+  background: var(--danger-soft);
+}
+
+/* 空状态 */
+.profile-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 150px;
+  margin-top: 16px;
+  padding: 26px 20px;
+  color: var(--muted);
+  text-align: center;
+  background: var(--surface-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+}
+
+.profile-empty svg {
+  color: #b6c0ce;
+}
+
+.profile-empty strong {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-empty span {
+  max-width: 420px;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+/* ---------- 收藏 ---------- */
+.profile-favorites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.profile-fav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-fav > .skill-card,
+.profile-fav > .demand-card {
+  flex: 1;
+}
+
+.profile-fav__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.profile-fav__remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  color: var(--muted-strong);
+  background: #f5f7fb;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.profile-fav__remove:hover {
+  color: var(--danger-dark);
+  border-color: #f6cfcf;
+  background: var(--danger-soft);
+}
+
+.profile-simple-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.profile-simple-card__kind {
+  align-self: flex-start;
+  padding: 2px 8px;
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--brand-soft);
+  border-radius: 999px;
+}
+
+.profile-simple-card h3 {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.profile-simple-card p {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.profile-simple-card__meta {
+  margin-top: auto;
+  color: var(--muted-light);
+  font-size: 10.5px;
+}
+
+/* ---------- 申请记录 ---------- */
+.profile-applications {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  list-style: none;
+}
+
+.profile-applications > li {
+  padding: 14px 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.profile-application__main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.profile-application__main h3 {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-application__main p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.profile-application__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+  color: var(--muted-light);
+  font-size: 10.5px;
+}
+
+.profile-application__foot button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  color: var(--brand-hover);
+  background: none;
+  border: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-application__foot button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- 评价 ---------- */
+.profile-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warning-dark);
+}
+
+.profile-rating strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profile-rating span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.profile-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  list-style: none;
+}
+
+.profile-reviews > li {
+  padding: 14px 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.profile-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-review__head strong {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.profile-review__head > span {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.profile-review__stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--warning);
+}
+
+.profile-review__head time {
+  margin-left: auto;
+  color: var(--muted-light);
+  font-size: 10px;
+}
+
+.profile-reviews p {
+  margin-top: 7px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* ---------- 表单控件（textarea / select 与 input 视觉一致） ---------- */
+.textarea,
+.select {
+  width: 100%;
+  padding: 11px 13px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.select {
+  height: 44px;
+  padding-right: 30px;
+  cursor: pointer;
+}
+
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.12);
+}
+
+.textarea::placeholder {
+  color: #a9b3c2;
+}
+
+/* 编辑资料与发布表单 */
+.profile-edit__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 86vh;
+  padding: 26px 28px 24px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.profile-edit__head h2 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.profile-edit__head p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.profile-edit__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-edit__avatar {
+  display: flex;
+  gap: 16px;
+  padding: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.profile-edit__avatar-preview {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-xs);
+}
+
+.profile-edit__avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-edit__avatar-side {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-edit__label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-edit__avatar-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.profile-edit__avatar-option {
+  position: relative;
+  padding: 0;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  line-height: 0;
+}
+
+.profile-edit__avatar-option.is-active {
+  border-color: var(--brand);
+}
+
+.profile-edit__avatar-check {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  background: var(--brand);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+}
+
+.profile-edit__avatar-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  color: var(--brand);
+  background: #fff;
+  border: 1px dashed var(--brand-line);
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-edit__avatar-upload:hover:not(:disabled) {
+  background: var(--brand-soft);
+}
+
+.profile-edit__avatar-upload:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.profile-edit__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--muted-light);
+  font-size: 10px;
+}
+
+.profile-edit__counter {
+  align-self: flex-end;
+  margin-top: 4px;
+  color: var(--muted-light);
+  font-size: 10px;
+}
+
+.profile-edit__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* 发布技能表单字段较多：底部操作栏吸底，保证「发布技能」按钮始终可见 */
+.skill-form-modal .profile-edit__actions {
+  position: sticky;
+  bottom: -24px;
+  z-index: 2;
+  margin: 0 -28px -24px;
+  padding: 14px 28px 18px;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 16px rgba(28, 46, 84, 0.04);
+}
+
+.demand-form__publish {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+/* status-pill 补充色调（global.css 只有 available / looking） */
+.status-pill--busy,
+.status-pill--muted {
+  color: var(--muted-strong);
+  background: #f1f4f9;
+}
+
+.status-pill--busy > span,
+.status-pill--muted > span {
+  background: var(--muted-light);
+}
+
+.status-pill--closed {
+  color: var(--danger-dark);
+  background: var(--danger-soft);
+}
+
+.status-pill--closed > span {
+  background: var(--danger);
+}
+
+.status-pill--done {
+  color: var(--success-dark);
+  background: var(--success-soft);
+}
+
+.status-pill--done > span {
+  background: var(--success);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .profile-favorites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-banner {
+    padding: 22px 20px 18px;
+  }
+
+  .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 6px;
+  }
+
+  .profile-favorites {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-container {
+    padding-top: 16px;
+    padding-bottom: 56px;
+  }
+
+  .profile-edit__form {
+    padding: 22px 16px 18px;
+  }
+
+  .profile-banner__identity {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .profile-banner__name-row h1 {
+    font-size: 20px;
+  }
+
+  .profile-banner__edit {
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .profile-panel {
+    padding: 18px 16px 20px;
+  }
+
+  .profile-edit__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-edit__avatar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .profile-edit__avatar-options {
+    justify-content: center;
+  }
+
+  .profile-application__main {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .profile-review__head time {
+    margin-left: 0;
+  }
+}

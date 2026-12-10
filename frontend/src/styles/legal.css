@@ -1,0 +1,637 @@
+/* =========================================================
+   SkillLink · 用户协议 / 隐私政策
+   弹窗阅读（登录、注册页内）与独立整页（/terms、/privacy）共用
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   正文通用排版
+   --------------------------------------------------------- */
+.legal-body {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+.legal-body p {
+  margin: 0 0 11px;
+}
+
+.legal-body p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 联系邮箱：可点，直接唤起邮件客户端 */
+.legal-body .legal-mail {
+  color: var(--brand-hover);
+  font-weight: 500;
+  border-bottom: 1px solid rgba(57, 120, 246, 0.35);
+  transition:
+    color 0.16s var(--ease),
+    border-color 0.16s var(--ease);
+}
+
+.legal-body .legal-mail:hover {
+  color: var(--brand-active);
+  border-bottom-color: var(--brand-active);
+}
+
+/* 【待填写】占位符：琥珀色描边，让人一眼看到上线前必须替换的地方 */
+.legal-placeholder {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #fff6e3;
+  box-shadow: inset 0 0 0 1px #f7dfb4;
+  color: var(--warning-dark);
+  font-size: 0.95em;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.legal-body__intro {
+  margin-bottom: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  box-shadow: inset 3px 0 0 var(--brand-line);
+}
+
+.legal-body__section + .legal-body__section {
+  margin-top: 6px;
+}
+
+.legal-body__title {
+  margin: 26px 0 12px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.1px;
+}
+
+.legal-body__section:first-of-type .legal-body__title {
+  margin-top: 18px;
+}
+
+.legal-body__subtitle {
+  margin: 16px 0 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legal-body__list {
+  margin: 4px 0 13px;
+  padding-left: 18px;
+  list-style: none;
+}
+
+.legal-body__list li {
+  position: relative;
+  margin-bottom: 6px;
+  padding-left: 2px;
+}
+
+.legal-body__list li:last-child {
+  margin-bottom: 0;
+}
+
+.legal-body__list li::before {
+  position: absolute;
+  top: 0.72em;
+  left: -13px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--border-blue);
+  content: "";
+}
+
+.legal-body__sub .legal-body__list li::before {
+  background: var(--muted-light);
+}
+
+.legal-body__footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------
+   弹窗
+   --------------------------------------------------------- */
+.legal-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: 86vh;
+}
+
+.legal-modal__head {
+  flex: 0 0 auto;
+  padding: 26px 62px 0 30px;
+}
+
+.legal-modal__eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.legal-modal__title {
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+}
+
+.legal-modal__meta {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.legal-modal__tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 0 30px;
+  border-bottom: 1px solid var(--border);
+}
+
+.legal-tab {
+  position: relative;
+  padding: 9px 12px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: color 0.16s var(--ease);
+}
+
+.legal-tab::after {
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  content: "";
+  transition: background-color 0.16s var(--ease);
+}
+
+.legal-tab:hover {
+  color: var(--ink);
+}
+
+.legal-tab.is-active {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.legal-tab.is-active::after {
+  background: var(--brand);
+}
+
+.legal-modal__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 30px 24px;
+}
+
+.legal-modal__scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.legal-modal__scroll::-webkit-scrollbar-thumb {
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: var(--border-strong);
+}
+
+.legal-modal__summary {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.legal-modal__summary svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.legal-modal__foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 30px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.legal-modal__newpage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-strong);
+  font-size: 11.5px;
+  transition: color 0.16s var(--ease);
+}
+
+.legal-modal__newpage:hover {
+  color: var(--brand);
+}
+
+.legal-modal__ok {
+  min-width: 108px;
+}
+
+/* ---------------------------------------------------------
+   独立整页
+   --------------------------------------------------------- */
+.legal-page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.legal-page__bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  /* 纯白 + 细底线：滚动时正文不会从半透明背景里透出字形 */
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+
+.legal-page__bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.legal-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--muted-strong);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    color 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    background-color 0.16s var(--ease);
+}
+
+.legal-page__back:hover {
+  border-color: var(--border-blue);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+}
+
+.legal-page__main {
+  display: grid;
+  grid-template-columns: minmax(0, 780px) 220px;
+  align-items: start;
+  justify-content: center;
+  gap: 36px;
+  padding-top: 34px;
+  padding-bottom: 60px;
+}
+
+.legal-page__article {
+  padding: 40px 46px 44px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.legal-page__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.legal-page__title {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+}
+
+.legal-page__meta {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.legal-page__summary {
+  display: flex;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+.legal-page__summary svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.legal-page__article .legal-body {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.legal-page__article .legal-body__title {
+  font-size: 16px;
+  scroll-margin-top: 88px;
+}
+
+.legal-page__aside {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.legal-page__toc {
+  padding: 16px 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.legal-page__toc-title {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.legal-page__toc nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.legal-page__toc a {
+  padding: 5px 8px;
+  border-radius: var(--radius-xs);
+  color: var(--muted-strong);
+  font-size: 12px;
+  line-height: 1.5;
+  transition:
+    color 0.16s var(--ease),
+    background-color 0.16s var(--ease);
+}
+
+.legal-page__toc a:hover {
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+}
+
+.legal-page__switch {
+  padding: 14px 16px;
+  border: 1px dashed var(--border-blue);
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+}
+
+.legal-page__switch p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.legal-page__switch a {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--brand-hover);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legal-page__switch a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-page__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 20px 34px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.legal-page__foot i {
+  margin: 0 4px;
+  font-style: normal;
+  color: var(--muted-light);
+}
+
+.legal-page__foot a {
+  color: var(--muted-strong);
+}
+
+.legal-page__foot a:hover {
+  color: var(--brand);
+}
+
+/* ---------------------------------------------------------
+   认证区块里的书名号按钮（登录页底部 / 注册页勾选行）
+   --------------------------------------------------------- */
+.legal-inline-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-hover);
+  font: inherit;
+  font-weight: 600;
+  transition: color 0.16s var(--ease);
+}
+
+.legal-inline-link:hover {
+  color: var(--brand-active);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-inline-link:focus-visible {
+  outline: 2px solid rgba(57, 120, 246, 0.45);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* 注册页勾选行：外层改为可换行的 flex，勾选框保持 label，
+   两份协议的链接是独立按钮，点它们不会改变勾选状态 */
+.register-consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1px;
+}
+
+.register-consent .checkbox {
+  color: var(--muted-strong);
+  font-size: 11px;
+}
+
+.register-consent__joiner {
+  color: var(--muted-strong);
+  font-size: 11px;
+}
+
+/* 字号跟上下文走，用内边距把点击区撑到可点的尺寸（10px 的行内文字太难点） */
+.auth-legal .legal-inline-link,
+.register-consent .legal-inline-link {
+  padding: 3px 1px;
+  font-size: inherit;
+}
+
+/* ---------------------------------------------------------
+   个人中心：协议同意留痕
+   --------------------------------------------------------- */
+.profile-legal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.profile-legal svg {
+  flex: 0 0 auto;
+  color: var(--muted-light);
+}
+
+.profile-legal a {
+  color: var(--brand-hover);
+  font-weight: 500;
+}
+
+.profile-legal a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.profile-legal__version {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.2px;
+}
+
+.profile-legal__time {
+  margin-left: 6px;
+  color: var(--muted-light);
+}
+
+/* ---------------------------------------------------------
+   响应式
+   --------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .legal-page__main {
+    grid-template-columns: minmax(0, 780px);
+  }
+
+  .legal-page__aside {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop:has(.legal-modal) {
+    padding: 10px;
+  }
+
+  .legal-modal {
+    max-height: calc(100vh - 20px);
+    border-radius: 16px;
+  }
+
+  .legal-modal__head {
+    padding: 22px 56px 0 20px;
+  }
+
+  .legal-modal__title {
+    font-size: 19px;
+  }
+
+  .legal-modal__tabs {
+    padding: 0 20px;
+  }
+
+  .legal-modal__scroll {
+    padding: 16px 20px 20px;
+  }
+
+  .legal-modal__foot {
+    padding: 12px 20px;
+  }
+
+  .legal-page__article {
+    padding: 26px 20px 30px;
+    border-radius: 16px;
+  }
+
+  .legal-page__title {
+    font-size: 24px;
+  }
+
+  .legal-page__main {
+    padding-top: 22px;
+    padding-bottom: 40px;
+  }
+}

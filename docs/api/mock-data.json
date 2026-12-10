@@ -1,0 +1,244 @@
+{
+  "_meta": {
+    "description": "SkillLink 前端首页与登录页演示数据。UI 字段 tone/icon/statusTone 仅用于当前前端，后端应映射为语义枚举。",
+    "version": "1.0",
+    "generatedAt": "2026-12-07"
+  },
+  "demoAccount": {
+    "account": "student001",
+    "password": "123456",
+    "displayName": "小林同学"
+  },
+  "categories": [
+    {
+      "id": "development",
+      "name": "编程开发",
+      "count": "48 个技能",
+      "icon": "Code2",
+      "tone": "blue"
+    },
+    {
+      "id": "design",
+      "name": "平面设计",
+      "count": "36 个技能",
+      "icon": "PenTool",
+      "tone": "violet"
+    },
+    {
+      "id": "modeling",
+      "name": "3D 建模",
+      "count": "22 个技能",
+      "icon": "Box",
+      "tone": "amber"
+    },
+    {
+      "id": "video",
+      "name": "视频创作",
+      "count": "31 个技能",
+      "icon": "Clapperboard",
+      "tone": "rose"
+    },
+    {
+      "id": "tutoring",
+      "name": "学习辅导",
+      "count": "27 个技能",
+      "icon": "GraduationCap",
+      "tone": "green"
+    },
+    {
+      "id": "other",
+      "name": "其他技能",
+      "count": "19 个技能",
+      "icon": "Shapes",
+      "tone": "slate"
+    }
+  ],
+  "skills": [
+    {
+      "id": "lin-unity",
+      "name": "小林同学",
+      "avatar": "lin",
+      "major": "计算机专业 · 大三",
+      "title": "Unity 游戏开发",
+      "category": "编程开发",
+      "description": "熟悉 Unity 基础开发，正在寻找志同道合的游戏开发伙伴。",
+      "longDescription": "我主要做 2D / 3D 游戏原型开发，熟悉 Unity 场景搭建、角色控制与基础 UI 交互。最近在准备一个校园题材的小游戏，希望认识擅长美术、剧情或音效的同学，一起把想法做成可以玩的作品。",
+      "tags": [
+        "Unity",
+        "C#",
+        "游戏开发"
+      ],
+      "status": "可合作",
+      "statusTone": "available",
+      "rating": "4.9",
+      "collabs": 12,
+      "response": "通常 2 小时内回复",
+      "availability": "周三晚、周末全天",
+      "works": [
+        "2D 平台跳跃 Demo",
+        "校园跑酷原型",
+        "Unity UI 组件库"
+      ]
+    },
+    {
+      "id": "mia-ui",
+      "name": "Mia",
+      "avatar": "mia",
+      "major": "数字媒体 · 大二",
+      "title": "UI 界面设计",
+      "category": "平面设计",
+      "description": "擅长移动端 UI 设计与 Figma 原型制作。",
+      "longDescription": "喜欢把复杂的信息整理成清晰、好用的界面。可以一起做 App 界面、活动视觉和可交互原型，也乐于和开发同学配合，把设计稿真正落地。",
+      "tags": [
+        "UI设计",
+        "Figma",
+        "移动端"
+      ],
+      "status": "可合作",
+      "statusTone": "available",
+      "rating": "5.0",
+      "collabs": 18,
+      "response": "通常 1 小时内回复",
+      "availability": "工作日晚间",
+      "works": [
+        "校园二手交易 App",
+        "音乐社区小程序",
+        "社团活动视觉系统"
+      ]
+    },
+    {
+      "id": "ajie-blender",
+      "name": "阿杰",
+      "avatar": "ajie",
+      "major": "艺术设计 · 大三",
+      "title": "Blender 3D 建模",
+      "category": "3D 建模",
+      "description": "可以进行基础建模、材质制作与场景搭建。",
+      "longDescription": "擅长低多边形场景和产品级渲染，熟悉材质、灯光与基础动画。想找一起做独立游戏或短片的朋友，也可以交换 PS 视觉设计技能。",
+      "tags": [
+        "Blender",
+        "3D建模",
+        "场景设计"
+      ],
+      "status": "寻找伙伴",
+      "statusTone": "looking",
+      "rating": "4.8",
+      "collabs": 8,
+      "response": "通常半天内回复",
+      "availability": "周二、周四下午",
+      "works": [
+        "低多边形校园场景",
+        "桌面静物渲染",
+        "独立游戏概念图"
+      ]
+    },
+    {
+      "id": "zhou-video",
+      "name": "小周",
+      "avatar": "zhou",
+      "major": "新闻传播 · 大二",
+      "title": "视频剪辑",
+      "category": "视频创作",
+      "description": "熟悉 Premiere 和 After Effects，能够完成视频后期制作。",
+      "longDescription": "做过校园活动纪录、社团招新和课程展示视频，熟悉节奏剪辑、字幕包装和基础动效。希望找到愿意一起拍校园故事的小伙伴。",
+      "tags": [
+        "PR",
+        "AE",
+        "视频剪辑"
+      ],
+      "status": "可合作",
+      "statusTone": "available",
+      "rating": "4.9",
+      "collabs": 15,
+      "response": "通常 3 小时内回复",
+      "availability": "周末可线下拍摄",
+      "works": [
+        "校园音乐节纪录短片",
+        "社团招新宣传片",
+        "课程汇报动效包装"
+      ]
+    }
+  ],
+  "demands": [
+    {
+      "id": "unity-team",
+      "type": "项目组队",
+      "tone": "blue",
+      "icon": "Users",
+      "title": "招募 Unity 游戏开发成员",
+      "description": "正在开发一款独立游戏，希望找到熟悉 Unity 的伙伴共同完成项目。",
+      "longDescription": "我们正在做一款以校园生活为背景的轻量解谜游戏，目前已经有策划、原画和音乐同学。希望你熟悉 Unity 与 C# 基础，愿意每周投入 6–8 小时，一起完成核心关卡和交互。",
+      "author": "陈屿",
+      "avatar": "chen",
+      "major": "计算机专业 · 研一",
+      "time": "2 小时前",
+      "applicants": 6,
+      "members": "已有 3 人",
+      "deadline": "招募至 12 月 20 日",
+      "reward": "项目分成 · 作品署名",
+      "requirements": [
+        "熟悉 Unity 与 C# 基础",
+        "每周可投入 6–8 小时",
+        "愿意参与线上讨论"
+      ]
+    },
+    {
+      "id": "blender-exchange",
+      "type": "技能交换",
+      "tone": "violet",
+      "icon": "Repeat2",
+      "title": "寻找 Blender 建模教学伙伴",
+      "description": "希望学习 Blender 基础建模，可以提供 PS 技能作为交换。",
+      "longDescription": "我有比较丰富的 PS 海报和视觉排版经验，想系统入门 Blender 的基础建模与材质。希望用 4 次一对一的 PS 教学，交换 4 次 Blender 入门指导，线上或校内都可以。",
+      "author": "苏打",
+      "avatar": "suda",
+      "major": "视觉传达 · 大三",
+      "time": "5 小时前",
+      "applicants": 3,
+      "members": "1 对 1 交换",
+      "deadline": "时间可协商",
+      "reward": "PS 技能交换",
+      "requirements": [
+        "Blender 基础建模",
+        "有耐心、可线上沟通",
+        "每周 1–2 次"
+      ]
+    },
+    {
+      "id": "ppt-design",
+      "type": "技能需求",
+      "tone": "amber",
+      "icon": "Presentation",
+      "title": "寻找 PPT 美化合作伙伴",
+      "description": "需要帮助优化课程展示 PPT 的视觉排版和整体设计。",
+      "longDescription": "下周有一场课程项目答辩，现有 18 页内容需要统一视觉风格、优化版式和图表呈现。希望找一位擅长 PPT 排版的同学，时间比较紧，可以按页付费或请你喝一周咖啡。",
+      "author": "林小满",
+      "avatar": "man",
+      "major": "市场营销 · 大二",
+      "time": "昨天 18:40",
+      "applicants": 9,
+      "members": "18 页 · 3 天",
+      "deadline": "12 月 5 日前",
+      "reward": "¥300 / 可协商",
+      "requirements": [
+        "熟悉 PPT 版式设计",
+        "能做图表美化",
+        "可接受 3 天内交付"
+      ]
+    }
+  ],
+  "communityStats": [
+    {
+      "value": "2,800+",
+      "label": "在校同学"
+    },
+    {
+      "value": "460+",
+      "label": "技能展示"
+    },
+    {
+      "value": "120+",
+      "label": "组队项目"
+    }
+  ]
+}

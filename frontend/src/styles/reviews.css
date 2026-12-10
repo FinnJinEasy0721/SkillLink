@@ -1,0 +1,510 @@
+/* =========================================================
+   SkillLink · 合作评价（弹窗、详情列表、个人中心）
+   ========================================================= */
+
+/* ---------- 评价弹窗 ---------- */
+.review-modal__scroll {
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 28px 30px 26px;
+}
+
+.review-modal__head {
+  padding-right: 46px;
+  margin-bottom: 20px;
+}
+
+.review-modal__head h2 {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.review-modal__head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.review-modal__hint {
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.review-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.review-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 6px 6px;
+  color: var(--ink-soft);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.18s var(--ease),
+    background-color 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+
+.review-person:hover {
+  border-color: var(--border-blue);
+}
+
+.review-person.is-active {
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+  border-color: var(--border-blue);
+}
+
+.review-person svg {
+  color: var(--success);
+}
+
+.review-target {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.review-target strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.review-target span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ---------- 四项维度 ---------- */
+.review-dims {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.review-dim {
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.review-dim__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 9px;
+}
+
+.review-dim__label strong {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.review-dim__label span {
+  color: var(--muted-light);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.review-star-picker {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.review-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--border-strong);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition:
+    color 0.15s var(--ease),
+    transform 0.15s var(--ease);
+}
+
+.review-star:hover {
+  transform: scale(1.12);
+}
+
+.review-star.is-on {
+  color: var(--warning);
+}
+
+.review-star-picker__value {
+  margin-left: 7px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.review-content {
+  margin-bottom: 14px;
+}
+
+.review-content .textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.review-total {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  background: var(--warning-soft);
+  border: 1px solid #f7e3c4;
+  border-radius: var(--radius-md);
+}
+
+.review-total > span {
+  color: var(--warning-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.review-total strong {
+  color: var(--warning-dark);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.review-total small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.review-error {
+  margin: 0 0 12px;
+  color: var(--danger-dark);
+  font-size: 12px;
+}
+
+.review-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 6px;
+}
+
+.review-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 18px 8px;
+  text-align: center;
+}
+
+.review-success > svg {
+  color: var(--success);
+}
+
+.review-success--muted > svg {
+  color: var(--muted-light);
+}
+
+.review-success strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.review-success p {
+  max-width: 340px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.review-success .review-actions {
+  justify-content: center;
+}
+
+/* ---------- 详情弹窗里的本次合作评价 ---------- */
+.detail-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.detail-review-list > li {
+  padding: 12px 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.detail-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-review__head strong {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.detail-review__stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--warning);
+}
+
+.detail-review__score {
+  color: var(--warning-dark);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.detail-review__head time {
+  margin-left: auto;
+  color: var(--muted-light);
+  font-size: 10px;
+}
+
+.detail-review__dims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.detail-review__dims span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 10.5px;
+}
+
+.detail-review__dims svg {
+  color: var(--warning);
+}
+
+.detail-review-list p {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* ---------- 个人中心：四项均分 ---------- */
+.profile-dim-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 22px;
+  padding: 14px 16px;
+  margin-top: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.profile-dim-summary__row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.profile-dim-summary__row > span {
+  width: 68px;
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-dim-summary__bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: var(--radius-full);
+}
+
+.profile-dim-summary__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--warning);
+  border-radius: var(--radius-full);
+  transition: width 0.3s var(--ease);
+}
+
+.profile-dim-summary__row strong {
+  width: 28px;
+  flex: 0 0 auto;
+  color: var(--warning-dark);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+/* ---------- 个人中心：待评价清单 ---------- */
+.profile-reviewable {
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-blue);
+  border-radius: var(--radius-md);
+}
+
+.profile-reviewable__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.profile-reviewable__head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.profile-reviewable__head > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.profile-reviewable__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.profile-reviewable__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-reviewable__list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.profile-reviewable__main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.profile-reviewable__type {
+  align-self: flex-start;
+  padding: 2px 8px;
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.profile-reviewable__main strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-reviewable__main > span:last-child {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.profile-review__dims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.profile-review__dims span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 10.5px;
+}
+
+.profile-review__dims svg {
+  color: var(--warning);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 640px) {
+  .review-modal__scroll {
+    padding: 24px 18px 20px;
+  }
+
+  .review-dims,
+  .profile-dim-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-reviewable__list > li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

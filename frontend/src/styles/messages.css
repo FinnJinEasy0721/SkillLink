@@ -1,0 +1,592 @@
+/* ---------------------------------------------------------
+   SkillLink · 合作消息（/messages 与 /messages/:id 共用）
+   桌面双栏、移动端单栏
+   --------------------------------------------------------- */
+
+.messages-container {
+  padding-top: 24px;
+  padding-bottom: 56px;
+}
+
+.messages-shell {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  height: min(700px, calc(100vh - 200px));
+  min-height: 460px;
+}
+
+/* ---------- 会话列表 ---------- */
+.messages-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-xs);
+}
+
+.messages-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.messages-list__head h1 {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.messages-list__refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--muted-strong);
+  background: #f5f7fb;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.messages-list__refresh:hover {
+  color: var(--brand);
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+}
+
+.conversation-list {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 10px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  transition: background 0.16s ease;
+}
+
+.conversation-item:hover {
+  background: #f5f8fd;
+}
+
+.conversation-item.is-active {
+  background: var(--brand-soft);
+}
+
+.conversation-item__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.conversation-item__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.conversation-item__top strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-item__top time {
+  flex: 0 0 auto;
+  color: var(--muted-light);
+  font-size: 9.5px;
+}
+
+.conversation-item__preview {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-item__badge {
+  flex: 0 0 auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  background: var(--danger);
+  border-radius: 999px;
+}
+
+/* ---------- 聊天区 ---------- */
+.messages-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-xs);
+}
+
+.messages-chat__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.messages-chat__back {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--muted-strong);
+  background: #f5f7fb;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.messages-chat__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.messages-chat__title strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.messages-chat__title span {
+  color: var(--muted-light);
+  font-size: 10px;
+}
+
+/* ---------- 合作状态条 ---------- */
+.messages-coop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 18px;
+  background: var(--brand-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.messages-coop--confirmed {
+  background: var(--success-soft);
+}
+
+.messages-coop--cancelled {
+  background: #f6f7f9;
+}
+
+/* 完成 / 终止 / 终止请求待确认三种新增状态 */
+.messages-coop {
+  flex-wrap: wrap;
+}
+
+.messages-coop--completed {
+  background: var(--success-soft);
+}
+
+.messages-coop--terminated {
+  background: #f6f7f9;
+}
+
+.messages-coop--warning {
+  background: #fff5e6;
+}
+
+.messages-coop--completed .messages-coop__dot {
+  background: var(--success);
+}
+
+.messages-coop--terminated .messages-coop__dot {
+  background: var(--muted-light);
+}
+
+.messages-coop--warning .messages-coop__dot {
+  background: #e0932b;
+}
+
+.messages-coop__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.messages-coop__btn--success {
+  color: #fff;
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.messages-coop__btn--success:hover:not(:disabled) {
+  background: #1f9d63;
+  border-color: #1f9d63;
+}
+
+.messages-coop__state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+
+.messages-coop__state strong {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.messages-coop__dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  background: var(--brand);
+  border-radius: 50%;
+}
+
+.messages-coop--confirmed .messages-coop__dot {
+  background: var(--success);
+}
+
+.messages-coop--cancelled .messages-coop__dot {
+  background: var(--muted-light);
+}
+
+.messages-coop__hint {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.messages-coop__wait {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.messages-coop__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.messages-coop__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.messages-coop__btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.messages-coop__btn--primary {
+  color: #fff;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.messages-coop__btn--primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
+.messages-coop__btn--danger {
+  color: var(--danger-dark);
+}
+
+.messages-coop__btn--danger:hover:not(:disabled) {
+  background: #fdf2f2;
+  border-color: rgba(223, 82, 82, 0.35);
+}
+
+/* 系统消息（合作确认 / 取消留痕） */
+.message-system {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.message-system span {
+  max-width: 82%;
+  padding: 5px 12px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+  text-align: center;
+  background: rgba(122, 132, 151, 0.09);
+  border-radius: 999px;
+}
+
+.messages-chat__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 18px;
+  background: #fbfcfe;
+}
+
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.message--mine {
+  flex-direction: row-reverse;
+}
+
+.message__bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(70%, 460px);
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+}
+
+.message--mine .message__bubble {
+  color: #fff;
+  background: var(--brand);
+  border-color: var(--brand);
+  border-radius: 14px;
+  border-bottom-right-radius: 4px;
+}
+
+.message__bubble p {
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message__bubble img {
+  display: block;
+  width: min(220px, 100%);
+  border-radius: 10px;
+}
+
+.message__bubble time {
+  align-self: flex-end;
+  color: var(--muted-light);
+  font-size: 9px;
+}
+
+.message--mine .message__bubble time {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---------- 输入区 ---------- */
+.messages-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.messages-composer__file {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--muted-strong);
+  background: #f5f7fb;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.messages-composer__file:hover:not(:disabled) {
+  color: var(--brand);
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+}
+
+.messages-composer__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  max-height: 110px;
+  padding: 9px 12px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.55;
+  resize: none;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.messages-composer__input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(57, 120, 246, 0.12);
+}
+
+.messages-composer__send {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 14px;
+}
+
+/* ---------- 状态与占位 ---------- */
+.messages-state,
+.messages-placeholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 30px 22px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.messages-state {
+  min-height: 180px;
+}
+
+.messages-placeholder strong,
+.messages-state strong {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.messages-state span,
+.messages-placeholder span {
+  max-width: 320px;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.messages-state button {
+  margin-top: 6px;
+  padding: 5px 12px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-line);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.messages-state--error {
+  color: var(--danger-dark);
+}
+
+.messages-spin {
+  animation: messages-spin 0.9s linear infinite;
+}
+
+@keyframes messages-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 详情弹窗的收藏态（实心书签 + 蓝色底） */
+.detail-actions .btn.is-favorited {
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+  border-color: var(--brand-line);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .messages-container {
+    padding-top: 14px;
+    padding-bottom: 32px;
+  }
+
+  .messages-shell {
+    grid-template-columns: 1fr;
+    height: min(620px, calc(100vh - 180px));
+    min-height: 420px;
+  }
+
+  .messages-shell:not(.has-active) .messages-chat {
+    display: none;
+  }
+
+  .messages-shell.has-active .messages-list {
+    display: none;
+  }
+
+  .messages-chat__back {
+    display: inline-flex;
+  }
+
+  .message__bubble {
+    max-width: 82%;
+  }
+
+  .messages-coop {
+    flex-wrap: wrap;
+    padding: 9px 14px;
+  }
+
+  .messages-coop__hint {
+    display: none;
+  }
+}
