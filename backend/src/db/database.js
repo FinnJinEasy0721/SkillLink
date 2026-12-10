@@ -35,6 +35,7 @@ export const COLLECTIONS = Object.freeze({
   notifications: "notification",
   attachments: "attachment",
   reports: "report",
+  userBans: "ban",
   tokenRevocations: "revoked",
 });
 

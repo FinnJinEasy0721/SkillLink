@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Trash2, Users } from "lucide-react";
+import { Search, ShieldAlert, Trash2, Users } from "lucide-react";
 import { adminApi } from "../../api";
 import Pagination from "../../components/Pagination";
 import { useToast } from "../../context/ToastContext";
+import BanModal from "./BanModal";
 import {
   AdminEmpty,
   AdminError,
@@ -44,6 +45,9 @@ export default function AdminUsersPage() {
   const [target, setTarget] = useState(null);
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [banUser, setBanUser] = useState(null);
+  const [banCurrent, setBanCurrent] = useState(null);
+  const [banOpen, setBanOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -84,6 +88,18 @@ export default function AdminUsersPage() {
   const openDelete = (user) => {
     setTarget(user);
     setConfirmText("");
+  };
+
+  const openBan = async (user) => {
+    let current = null;
+    try {
+      current = await adminApi.userRestrictions(user.id);
+    } catch {
+      current = null;
+    }
+    setBanUser(user);
+    setBanCurrent(current);
+    setBanOpen(true);
   };
 
   const closeDelete = () => {
@@ -219,7 +235,10 @@ export default function AdminUsersPage() {
                         <td className="is-center">{user.counts.demands}</td>
                         <td className="is-center">{user.counts.projects}</td>
                         <td>
-                          <Pill tone={view.tone}>{view.label}</Pill>
+                          <div className="admin-rowactions">
+                            <Pill tone={view.tone}>{view.label}</Pill>
+                            {user.restricted && <Pill tone="warn">受限</Pill>}
+                          </div>
                         </td>
                         <td title={formatDateTime(user.createdAt)}>{formatDate(user.createdAt)}</td>
                         <td className="is-right">
@@ -230,6 +249,14 @@ export default function AdminUsersPage() {
                               onClick={() => navigate(`/admin/users/${user.id}`)}
                             >
                               查看
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-linkbtn"
+                              onClick={() => openBan(user)}
+                            >
+                              <ShieldAlert size={14} />
+                              限制
                             </button>
                             <button
                               type="button"
@@ -263,6 +290,14 @@ export default function AdminUsersPage() {
           </>
         )}
       </div>
+
+      <BanModal
+        open={banOpen}
+        user={banUser}
+        current={banCurrent}
+        onClose={() => setBanOpen(false)}
+        onDone={load}
+      />
 
       <ConfirmModal
         open={Boolean(target)}

@@ -130,13 +130,11 @@ $isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administ
 
 if (-not $isAdmin -and -not $DryRun) {
     Write-Host "需要管理员权限，正在重新以管理员身份启动…" -ForegroundColor Yellow
-    $argList = @(
-        "-NoProfile", "-ExecutionPolicy", "Bypass",
-        "-File", "`"$PSCommandPath`"",
-        "-TargetPath", "`"$TargetPath`"",
-        "-Port", "$Port",
-        "-ServiceName", "`"$ServiceName`""
-    )
+    # 只把显式传进来的参数带过去；无条件带默认值会覆盖调用方（如 deploy-remote.ps1）已经定好的端口
+    $argList = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"")
+    if ($PSBoundParameters.ContainsKey("TargetPath") -and $TargetPath) { $argList += @("-TargetPath", "`"$TargetPath`"") }
+    if ($PSBoundParameters.ContainsKey("Port") -and $Port) { $argList += @("-Port", "$Port") }
+    if ($PSBoundParameters.ContainsKey("ServiceName") -and $ServiceName) { $argList += @("-ServiceName", "`"$ServiceName`"") }
     if ($NoPrompt) { $argList += "-NoPrompt" }
     if ($NoShortcut) { $argList += "-NoShortcut" }
     Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList $argList
@@ -297,6 +295,13 @@ if ($sourceRoot -ieq $target) {
     }
 
     $rcArgs = @($sourceRoot, $target, "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP", "/R:2", "/W:2")
+    # /XD 只认真实路径，通配符会让 robocopy 直接退出 16，所以枚举实际存在的临时验证目录
+    $backendRoot = Join-Path $sourceRoot "backend"
+    if (Test-Path $backendRoot) {
+        $tmpDirs = @(Get-ChildItem -LiteralPath $backendRoot -Directory -Force -Filter ".tmp*" -ErrorAction SilentlyContinue |
+            ForEach-Object { $_.FullName })
+        $excludeDirs = @($excludeDirs) + $tmpDirs
+    }
     foreach ($dir in $excludeDirs) { $rcArgs += "/XD"; $rcArgs += $dir }
     foreach ($file in $excludeFiles) { $rcArgs += "/XF"; $rcArgs += $file }
 

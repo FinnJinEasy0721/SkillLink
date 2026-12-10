@@ -6,6 +6,7 @@ export function createMeRouter({
   favoriteController,
   demandController,
   reviewController,
+  banController,
   authenticate,
 }) {
   const router = Router();
@@ -19,6 +20,7 @@ export function createMeRouter({
   router.get("/demands", demandController.listMine);
   router.get("/favorites", favoriteController.list);
   router.get("/reviewable", reviewController.listReviewable);
+  router.get("/restrictions", banController.myRestrictions);
 
   return router;
 }

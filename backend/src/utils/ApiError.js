@@ -9,6 +9,7 @@ export const ErrorCode = Object.freeze({
   UNAUTHORIZED: 40100,
   INVALID_CREDENTIALS: 40101,
   FORBIDDEN: 40300,
+  ACCOUNT_RESTRICTED: 40301,
   NOT_FOUND: 40400,
   CONFLICT: 40900,
   DUPLICATE: 40901,
@@ -24,6 +25,7 @@ const DEFAULT_HTTP_STATUS = Object.freeze({
   [ErrorCode.UNAUTHORIZED]: 401,
   [ErrorCode.INVALID_CREDENTIALS]: 401,
   [ErrorCode.FORBIDDEN]: 403,
+  [ErrorCode.ACCOUNT_RESTRICTED]: 403,
   [ErrorCode.NOT_FOUND]: 404,
   [ErrorCode.CONFLICT]: 409,
   [ErrorCode.DUPLICATE]: 409,
@@ -59,6 +61,11 @@ export class ApiError extends Error {
 
   static forbidden(message = "没有权限执行该操作", details) {
     return new ApiError(ErrorCode.FORBIDDEN, message, { details });
+  }
+
+  /** 账号功能受限：与普通无权限区分，前端可据此弹出限制说明。 */
+  static restricted(message = "账号功能受限，暂无法执行该操作", details) {
+    return new ApiError(ErrorCode.ACCOUNT_RESTRICTED, message, { details });
   }
 
   static notFound(message = "资源不存在", details) {

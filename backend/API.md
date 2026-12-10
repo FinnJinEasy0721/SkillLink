@@ -483,7 +483,7 @@ POST 请求：
 | POST | /api/notifications/:id/read 🔒 | 单条已读 |
 | POST | /api/notifications/read-all 🔒 | 全部已读 |
 
-通知类型：`DEMAND_APPLICATION` / `APPLICATION_RESULT` / `PROJECT_INVITE` / `PROJECT_APPLICATION` / `REVIEW_RECEIVED` / `SYSTEM`。
+通知类型：`DEMAND_APPLICATION` / `APPLICATION_RESULT` / `PROJECT_INVITE` / `PROJECT_APPLICATION` / `REVIEW_RECEIVED` / `COOPERATION_CONFIRMED` / `COOPERATION_COMPLETED` / `TERMINATION_*` / `REPORT_SUBMITTED` / `REPORT_RESOLVED` / `ACCOUNT_RESTRICTED` / `ACCOUNT_RESTRICTION_LIFTED` / `REVIEW_REMOVED` / `SYSTEM`。
 
 ---
 
@@ -573,10 +573,97 @@ POST 请求：
 
 ---
 
-## 13. 未实现 / 预留
+## 13. 举报、账号功能限制与评价管理
+
+### 13.1 用户端举报
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | /api/reports 🔒 | 提交举报 |
+| GET | /api/reports/mine?page=1&pageSize=12 🔒 | 我的举报记录（含处理结果与备注） |
+| GET | /api/me/restrictions 🔒 | 查询本人账号的功能限制状态 |
+
+POST 请求：
+
+```json
+{
+  "targetType": "SKILL",
+  "targetId": "skill_lin_unity",
+  "targetTitle": "Unity 游戏开发",
+  "reasons": ["FAKE_INFO", "FRAUD"],
+  "detail": "描述里写的获奖经历查不到。"
+}
+```
+
+| 字段 | 必填 | 规则 |
+| --- | --- | --- |
+| targetType | 是 | `USER` / `PROFILE` / `SKILL` / `DEMAND` / `PROJECT` / `REVIEW` / `MESSAGE` |
+| targetId | 是 | 对象 ID，服务端校验存在性 |
+| targetTitle | 否 | 前端展示用；服务端会重新解析并保存快照 |
+| reasons | 是 | 1–3 项，见下方理由枚举；兼容单值 `reason` |
+| detail | 否 | 补充说明，最多 500 字 |
+
+`ReportReason`：`FAKE_INFO`（发布虚假消息）/ `FRAUD`（诈骗）/ `INACCURATE`（信息有误）/ `IDENTITY_FAKE`（冒充他人）/ `INAPPROPRIATE`（不良或违规内容）/ `HARASSMENT`（骚扰辱骂）/ `SPAM`（垃圾广告）/ `INFRINGEMENT`（盗用作品）/ `OFF_TOPIC`（内容与分类不符）/ `OTHER`（其他问题）。
+
+约束：不能举报自己或自己发布的内容（`42200`）；同一用户对同一对象存在未处理（`PENDING` / `REVIEWING`）举报时重复提交返回 `40901`；对象不存在返回 `40400`。落库时保存目标标题、链接与归属账号快照，目标被删除后后台仍可追溯。提交成功向举报人推送 `REPORT_SUBMITTED` 通知。
+
+`ReportStatus`：`PENDING` → `REVIEWING` → `RESOLVED` / `REJECTED`。用户端「我的举报」只返回自身记录，不暴露处理人等后台内部信息。
+
+### 13.2 后台举报管理
+
+前缀 `/api/admin`，全部需要管理员令牌。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/admin/reports?status=&targetType=&keyword=&page=` | 举报列表，含举报人 / 归属账号 / 目标是否已删除 |
+| GET | `/admin/reports/:id` | 举报详情 |
+| PATCH | `/admin/reports/:id` | 处理举报，body `{ "action": "RESOLVE", "note": "已核实" }` |
+| POST | `/admin/reports/:id/remove-target` | 核实后一并下架被举报内容，举报自动置为 `RESOLVED` |
+
+`action`：`REVIEWING`（标记处理中）/ `RESOLVE`（核实并处理）/ `REJECT`（驳回）。已 `RESOLVED` / `REJECTED` 的举报不能重复处理（`40902`）；`note` 最多 300 字。`remove-target` 对 `SKILL` / `DEMAND` / `PROJECT` / `REVIEW` / `MESSAGE` 做软删或置为 `HIDDEN`；`USER` / `PROFILE` 不提供删除，返回 `42200` 并引导改用功能限制。处理结果会通知举报人，并写 `adminLogs`（`REPORT_RESOLVE` / `REPORT_TARGET_REMOVE`）。
+
+### 13.3 账号功能限制（按功能封禁）
+
+与 `users.status` 完全解耦：被限制账号仍能登录与浏览，只是对应写接口返回 `40301`。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/admin/bans?status=&keyword=&page=` | 限制记录列表，`status` 取 `ACTIVE` / `EXPIRED` / `LIFTED` |
+| POST | `/admin/bans` | 设置限制，body 见下 |
+| POST | `/admin/bans/lift-user` | 按用户提前解除，body `{ "userId", "note" }` |
+| POST | `/admin/bans/:id/lift` | 提前解除某条记录，body `{ "note" }` |
+| GET | `/admin/users/:id/restrictions` | 查看某账号当前限制 |
+
+设置请求：
+
+```json
+{
+  "userId": "user_chen",
+  "capabilities": ["SPEAK", "PUBLISH"],
+  "expiresAt": "2026-12-20T12:00:00.000Z",
+  "reason": "多次发布不实信息"
+}
+```
+
+`capabilities` 至少 1 项，取 `SPEAK`（发起会话 / 发送私信）/ `COOPERATE`（申请、审核、完成合作、提交评价）/ `PUBLISH`（发布或编辑技能、需求、项目、上传附件）。`expiresAt` 为 ISO 8601 且必须晚于当前时间；留空或 `null` 表示永久。到期是**读时惰性判定**，不依赖定时任务。
+
+新设置会覆盖同用户旧的 `ACTIVE` 记录（旧记录标记为 `LIFTED` 保留审计），因此同一时刻每个用户只有一条生效记录。被拦截的写接口统一返回 `40301`（`ApiError.restricted`），与普通 `40300` 无权限区分，前端可据此弹出限制说明。设置 / 解除都会写 `adminLogs`（`USER_BAN_SET` / `USER_BAN_LIFT`），并向用户推送 `ACCOUNT_RESTRICTED` / `ACCOUNT_RESTRICTION_LIFTED` 通知。
+
+### 13.4 后台删除某条评价
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/admin/users/:id/reviews?page=` | 按用户查看其发出的评价记录 |
+| GET | `/admin/reviews?userId=&keyword=&page=` | 评价记录列表 |
+| DELETE | `/admin/reviews/:id` | 删除单条评价 |
+| GET | `/admin/content?type=REVIEW` | 内容管理中也能按评价类型查看 |
+
+删除采用软删（`status = HIDDEN` + `deletedAt`），不做物理删除：`ReviewRepository.findByUniqueKey` 不检查状态，硬删会让用户重复评价同一合作。删除后自动重算被评价人的总评与维度均分，并推送 `REVIEW_REMOVED` 通知、写 `adminLogs`（`REVIEW_DELETE`）。
+
+## 14. 未实现 / 预留
 
 以下能力在数据模型与分层中已预留，但当前版本未开放接口：
 
 - 找回密码（注册已开放，见 `POST /api/auth/register`）
 - 校园认证审核（数据表与枚举已就绪）
-- 举报处理、附件清理任务、refreshToken
+- 附件清理任务、refreshToken

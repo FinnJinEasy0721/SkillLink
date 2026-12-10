@@ -20,6 +20,7 @@ const CONTENT_TYPES = Object.freeze({
   SKILL: "SKILL",
   DEMAND: "DEMAND",
   PROJECT: "PROJECT",
+  REVIEW: "REVIEW",
 });
 
 /** 把 bcrypt 摘要收成 $2b$10$WjIr… 这种片段，既能证明“确实加密”，又不把凭据整串摊在页面上。 */
@@ -67,7 +68,13 @@ function uniqueIds(list) {
   return [...new Set(list.filter(Boolean))];
 }
 
-export function createAdminService({ repositories, tokenService }) {
+export function createAdminService({
+  repositories,
+  tokenService,
+  reportService,
+  banService,
+  notificationService,
+}) {
   const {
     adminRepository,
     adminLogRepository,
@@ -91,6 +98,8 @@ export function createAdminService({ repositories, tokenService }) {
     favoriteRepository,
     reviewRepository,
     notificationRepository,
+    reportRepository,
+    banRepository,
   } = repositories;
 
   async function writeLog({ action, admin, targetType, targetId, targetLabel, detail, ip }) {
@@ -261,6 +270,10 @@ export function createAdminService({ repositories, tokenService }) {
     const activeUsers = users.filter((user) => !user.deletedAt);
     const todayStart = startOfToday();
     const profileMap = new Map(profiles.map((profile) => [profile.userId, profile]));
+    const [reportStats, banStats] = await Promise.all([
+      reportService?.statsForAdmin?.() ?? { total: 0, pending: 0, reviewing: 0, resolved: 0, rejected: 0 },
+      banService?.statsForAdmin?.() ?? { total: 0, active: 0, expired: 0, lifted: 0 },
+    ]);
 
     const latestUsers = [...activeUsers]
       .sort((left, right) => timestamp(right.createdAt) - timestamp(left.createdAt))
@@ -287,7 +300,7 @@ export function createAdminService({ repositories, tokenService }) {
       },
       demands: {
         total: demands.filter((demand) => !demand.deletedAt).length,
-        open: demands.filter((demand) => !demand.deletedAt && demand.status === "OPEN").length,
+        open: demands.filter((demand) => !demand.deletedAt && demand.status === "RECRUITING").length,
       },
       projects: {
         total: projects.filter((project) => !project.deletedAt).length,
@@ -296,6 +309,8 @@ export function createAdminService({ repositories, tokenService }) {
       },
       messages: { total: messages.filter((message) => !message.deletedAt).length },
       reviews: { total: reviews.filter((review) => review.status === "VISIBLE").length },
+      reports: reportStats,
+      restrictions: banStats,
       latestUsers,
       recentLogs: logs,
     };
@@ -349,10 +364,13 @@ export function createAdminService({ repositories, tokenService }) {
 
     const { page: current, pageSize: size, start } = normalizePagination({ page, pageSize });
     const slice = list.slice(start, start + size);
+    const restrictionMap =
+      (await banService?.statusForUsers?.(slice.map((user) => user.id))) ?? {};
 
     return {
       items: slice.map((user) => {
         const profile = profileMap.get(user.id);
+        const restriction = restrictionMap[user.id];
         return {
           id: user.id,
           account: user.account,
@@ -363,6 +381,8 @@ export function createAdminService({ repositories, tokenService }) {
           major: profile?.major ?? null,
           grade: profile?.grade ?? null,
           status: user.status,
+          restricted: Boolean(restriction?.restricted),
+          restrictedCapabilities: restriction?.capabilities ?? [],
           verificationStatus: verificationMap.get(user.id) ?? "UNVERIFIED",
           createdAt: user.createdAt,
           lastLoginAt: user.lastLoginAt ?? null,
@@ -402,6 +422,12 @@ export function createAdminService({ repositories, tokenService }) {
     const messages = conversationIds.length
       ? await messageRepository.filter((message) => conversationIds.includes(message.conversationId))
       : [];
+    const restriction = (await banService?.myRestrictions?.(userId)) ?? {
+      restricted: false,
+      items: [],
+      reason: null,
+      banId: null,
+    };
 
     return {
       id: user.id,
@@ -460,6 +486,24 @@ export function createAdminService({ repositories, tokenService }) {
           status: project.status,
           createdAt: project.createdAt,
         })),
+      reviews: reviews
+        .sort((left, right) => timestamp(right.createdAt) - timestamp(left.createdAt))
+        .map((review) => ({
+          id: review.id,
+          direction: review.reviewerId === userId ? "OUT" : "IN",
+          rating: review.rating,
+          content: review.content ?? null,
+          status: review.status,
+          targetType: review.targetType,
+          targetId: review.targetId,
+          createdAt: review.createdAt,
+        })),
+      restriction: {
+        restricted: Boolean(restriction.restricted),
+        items: restriction.items ?? [],
+        reason: restriction.reason ?? null,
+        banId: restriction.banId ?? null,
+      },
     };
   }
 
@@ -534,25 +578,38 @@ export function createAdminService({ repositories, tokenService }) {
 
     const memberships = await conversationMemberRepository.listByUserId(userId);
     const conversationIds = uniqueIds(memberships.map((member) => member.conversationId));
-    const [messages, conversations, favorites, reviews, notifications, verifications] = await Promise.all([
-      messageRepository.filter(
-        (message) => conversationIds.includes(message.conversationId) || message.senderId === userId
-      ),
-      conversationRepository.filter((conversation) => conversationIds.includes(conversation.id)),
-      favoriteRepository.filter(
-        (favorite) =>
-          favorite.userId === userId ||
-          (favorite.targetType === "SKILL" && skillIds.includes(favorite.targetId)) ||
-          (favorite.targetType === "DEMAND" && demandIds.includes(favorite.targetId)) ||
-          (favorite.targetType === "PROJECT" && projectIds.includes(favorite.targetId)) ||
-          (favorite.targetType === "USER" && favorite.targetId === userId)
-      ),
-      reviewRepository.filter(
-        (review) => review.reviewerId === userId || review.revieweeId === userId
-      ),
-      notificationRepository.filter((notification) => notification.userId === userId),
-      verificationRepository.filter((verification) => verification.userId === userId),
-    ]);
+    const [messages, conversations, favorites, reviews, notifications, verifications, reports, bans] =
+      await Promise.all([
+        messageRepository.filter(
+          (message) => conversationIds.includes(message.conversationId) || message.senderId === userId
+        ),
+        conversationRepository.filter((conversation) => conversationIds.includes(conversation.id)),
+        favoriteRepository.filter(
+          (favorite) =>
+            favorite.userId === userId ||
+            (favorite.targetType === "SKILL" && skillIds.includes(favorite.targetId)) ||
+            (favorite.targetType === "DEMAND" && demandIds.includes(favorite.targetId)) ||
+            (favorite.targetType === "PROJECT" && projectIds.includes(favorite.targetId)) ||
+            (favorite.targetType === "USER" && favorite.targetId === userId)
+        ),
+        reviewRepository.filter(
+          (review) => review.reviewerId === userId || review.revieweeId === userId
+        ),
+        notificationRepository.filter((notification) => notification.userId === userId),
+        verificationRepository.filter((verification) => verification.userId === userId),
+        reportRepository.filter(
+          (report) =>
+            report.reporterId === userId ||
+            report.targetOwnerId === userId ||
+            (report.targetType === "USER" && report.targetId === userId)
+        ),
+        banRepository.filter((ban) => ban.userId === userId),
+      ]);
+
+    const targetRef = (row) =>
+      row.reporterId === userId ||
+      row.targetOwnerId === userId ||
+      (row.targetType === "USER" && row.targetId === userId);
 
     const snapshot = {
       users: [user],
@@ -574,6 +631,8 @@ export function createAdminService({ repositories, tokenService }) {
       favorites,
       reviews,
       notifications,
+      reports,
+      userBans: bans,
     };
 
     const backup = await backupSnapshot("purge-user", snapshot, {
@@ -634,6 +693,8 @@ export function createAdminService({ repositories, tokenService }) {
       (row) => row.reviewerId === userId || row.revieweeId === userId
     );
     removed.notifications = await removeMatching(notificationRepository, (row) => row.userId === userId);
+    removed.reports = await removeMatching(reportRepository, targetRef);
+    removed.userBans = await removeMatching(banRepository, (row) => row.userId === userId);
     removed.campusVerifications = await removeMatching(verificationRepository, (row) =>
       row.userId === userId
     );
@@ -674,7 +735,9 @@ export function createAdminService({ repositories, tokenService }) {
         ? skillRepository.all()
         : contentType === CONTENT_TYPES.DEMAND
           ? demandRepository.all()
-          : projectRepository.all(),
+          : contentType === CONTENT_TYPES.REVIEW
+            ? reviewRepository.all()
+            : projectRepository.all(),
     ]);
 
     const userMap = new Map(users.map((user) => [user.id, user]));
@@ -685,14 +748,26 @@ export function createAdminService({ repositories, tokenService }) {
         ? row.userId
         : contentType === CONTENT_TYPES.DEMAND
           ? row.publisherId
-          : row.ownerId;
+          : contentType === CONTENT_TYPES.REVIEW
+            ? row.reviewerId
+            : row.ownerId;
+
+    const titleOf = (row) =>
+      contentType === CONTENT_TYPES.REVIEW
+        ? asText(row.content).slice(0, 40) || `${row.rating} 星评价`
+        : row.title ?? "(未命名)";
+
+    const statusOf = (row) =>
+      contentType === CONTENT_TYPES.REVIEW
+        ? row.status
+        : row.status ?? (row.isVisible === false ? "HIDDEN" : null);
 
     let list = rows.filter((row) => !row.deletedAt);
     if (needle) {
       list = list.filter((row) => {
         const ownerId = ownerIdOf(row);
         const profile = profileMap.get(ownerId);
-        return [row.title, userMap.get(ownerId)?.account, profile?.name]
+        return [titleOf(row), userMap.get(ownerId)?.account, profile?.name]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(needle));
       });
@@ -710,8 +785,8 @@ export function createAdminService({ repositories, tokenService }) {
         const profile = profileMap.get(ownerId);
         return {
           id: row.id,
-          title: row.title ?? "(未命名)",
-          status: row.status ?? (row.isVisible === false ? "HIDDEN" : null),
+          title: titleOf(row),
+          status: statusOf(row),
           createdAt: row.createdAt,
           ownerId,
           ownerAccount: userMap.get(ownerId)?.account ?? "(已注销)",
@@ -728,7 +803,12 @@ export function createAdminService({ repositories, tokenService }) {
   async function deleteContent({ type, id, admin, ip }) {
     const contentType = CONTENT_TYPES[String(type).toUpperCase()];
     if (!contentType) {
-      throw ApiError.badRequest("内容类型不正确，只支持 SKILL / DEMAND / PROJECT");
+      throw ApiError.badRequest("内容类型不正确，只支持 SKILL / DEMAND / PROJECT / REVIEW");
+    }
+
+    // 评价走软删并单独留痕，复用 deleteReview，避免两处逻辑分叉
+    if (contentType === CONTENT_TYPES.REVIEW) {
+      return deleteReview({ id, admin, ip });
     }
 
     let label = "";
@@ -900,6 +980,114 @@ export function createAdminService({ repositories, tokenService }) {
     return { cleared: true, removed, totalRows, backupPath: backup.dir };
   }
 
+  /** 后台评价视图：用户端评价者匿名，后台管理需要真实归属，故这里读真实资料。 */
+  async function listUserReviews(userId, { page, pageSize } = {}) {
+    const user = await userRepository.findById(userId);
+    if (!user || user.deletedAt) throw ApiError.notFound("用户不存在或已被删除");
+    return listReviews({ userId, page, pageSize });
+  }
+
+  async function listReviews({ userId = "", keyword = "", page, pageSize } = {}) {
+    const [rows, users, profiles] = await Promise.all([
+      reviewRepository.all(),
+      userRepository.all(),
+      profileRepository.all(),
+    ]);
+    const userMap = new Map(users.map((user) => [user.id, user]));
+    const profileMap = new Map(profiles.map((profile) => [profile.userId, profile]));
+
+    const nameOf = (id) => profileMap.get(id)?.name ?? userMap.get(id)?.account ?? "(已注销)";
+    const accountOf = (id) => userMap.get(id)?.account ?? "(已注销)";
+
+    let list = rows.filter((review) => !review.deletedAt);
+    if (userId) {
+      list = list.filter(
+        (review) => review.reviewerId === userId || review.revieweeId === userId
+      );
+    }
+
+    let items = list.map((review) => ({
+      id: review.id,
+      direction: userId
+        ? review.reviewerId === userId
+          ? "OUT"
+          : "IN"
+        : "ALL",
+      reviewerId: review.reviewerId,
+      reviewerName: nameOf(review.reviewerId),
+      reviewerAccount: accountOf(review.reviewerId),
+      revieweeId: review.revieweeId,
+      revieweeName: nameOf(review.revieweeId),
+      revieweeAccount: accountOf(review.revieweeId),
+      rating: review.rating,
+      content: review.content ?? null,
+      status: review.status,
+      targetType: review.targetType,
+      targetId: review.targetId,
+      createdAt: review.createdAt,
+    }));
+
+    const needle = asText(keyword).trim().toLowerCase();
+    if (needle) {
+      items = items.filter((item) =>
+        [item.content, item.reviewerName, item.reviewerAccount, item.revieweeName, item.revieweeAccount]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(needle))
+      );
+    }
+
+    items.sort((left, right) => timestamp(right.createdAt) - timestamp(left.createdAt));
+
+    const { page: current, pageSize: size, start } = normalizePagination({ page, pageSize });
+    return {
+      items: items.slice(start, start + size),
+      total: items.length,
+      page: current,
+      pageSize: size,
+    };
+  }
+
+  /**
+   * 删除某账号的某条评价。
+   * 用软删（HIDDEN + deletedAt）而不是物理删除：reviewRepository.findByUniqueKey
+   * 不检查 status，物理删掉后用户会对同一次合作重复评价；软删则列表、均分、
+   * 主页 stats 都会按 VISIBLE 过滤自动生效。
+   */
+  async function deleteReview({ id, admin, ip }) {
+    const review = await reviewRepository.findById(id);
+    if (!review || review.deletedAt || review.status === "HIDDEN") {
+      throw ApiError.notFound("评价不存在或已被删除");
+    }
+
+    const backup = await backupSnapshot(
+      "delete-review",
+      { reviews: [review] },
+      { action: "REVIEW_DELETE", id, adminAccount: admin?.account ?? null }
+    );
+
+    await reviewRepository.updateById(id, { status: "HIDDEN", deletedAt: nowIso() });
+
+    await writeLog({
+      action: "REVIEW_DELETE",
+      admin,
+      targetType: "REVIEW",
+      targetId: id,
+      targetLabel: asText(review.content).slice(0, 40) || `${review.rating} 星评价`,
+      detail: `删除评价（被评价人 ${review.revieweeId}）；备份：${path.basename(backup.dir)}`,
+      ip,
+    });
+
+    await notificationService?.notify?.({
+      userId: review.revieweeId,
+      type: "REVIEW_REMOVED",
+      title: "一条评价已被移除",
+      body: "你收到的一条合作评价因违反社区规范被管理员移除，评分已重新计算。",
+      linkUrl: `/users/${review.revieweeId}?tab=reviews`,
+    });
+
+    return { deleted: true, id, backupPath: backup.dir };
+  }
+
   async function listLogs({ page, pageSize } = {}) {
     return adminLogRepository.paginate({ page, pageSize });
   }
@@ -918,6 +1106,9 @@ export function createAdminService({ repositories, tokenService }) {
     listContent,
     deleteContent,
     purgeUserContent,
+    listUserReviews,
+    listReviews,
+    deleteReview,
     listLogs,
   };
 }

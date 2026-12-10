@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, Presentation, Repeat2, Users } from "lucide-react";
 import Avatar from "./Avatar";
 
@@ -8,6 +9,7 @@ const ICONS = {
 };
 
 export default function DemandCard({ demand, onOpen }) {
+  const navigate = useNavigate();
   const Icon = ICONS[demand.icon] ?? Users;
   const open = () => onOpen?.(demand);
   const onKeyDown = (event) => {
@@ -15,6 +17,20 @@ export default function DemandCard({ demand, onOpen }) {
       event.preventDefault();
       open();
     }
+  };
+
+  // 作者区可点进对方主页；没有 publisherId（离线演示数据）时退回纯展示
+  const authorId = demand.publisherId ?? null;
+  const openAuthor = (event) => {
+    if (!authorId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    navigate(`/users/${authorId}`);
+  };
+  const onAuthorKeyDown = (event) => {
+    if (!authorId) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    openAuthor(event);
   };
 
   return (
@@ -38,7 +54,14 @@ export default function DemandCard({ demand, onOpen }) {
       <p>{demand.description}</p>
 
       <div className="demand-card__footer">
-        <div className="demand-author">
+        <div
+          className={`demand-author ${authorId ? "is-link" : ""}`.trim()}
+          role={authorId ? "link" : undefined}
+          tabIndex={authorId ? 0 : undefined}
+          title={authorId ? `查看 ${demand.author} 的个人主页` : undefined}
+          onClick={openAuthor}
+          onKeyDown={onAuthorKeyDown}
+        >
           <Avatar variant={demand.avatar} name={demand.author} size={28} decorative />
           <div>
             <strong>{demand.author}</strong>

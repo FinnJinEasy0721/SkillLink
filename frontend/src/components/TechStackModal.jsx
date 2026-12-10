@@ -445,7 +445,7 @@ export default function TechStackModal({ open, onClose }) {
 
       <footer className="tech-modal__foot">
         <span className="tech-modal__hint">
-          代码摘录自本项目的 backend 与 frontend，<code>// …</code> 处为删减
+          代码摘录自交付包中的 backend 与 frontend，<code>// …</code> 处为删减
         </span>
         <button type="button" className="btn btn--primary tech-modal__ok" onClick={onClose}>
           关闭

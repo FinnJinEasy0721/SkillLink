@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Files, FolderKanban, Search, Sparkles, Trash2 } from "lucide-react";
+import { Files, FolderKanban, MessageSquare, Search, Sparkles, Trash2 } from "lucide-react";
 import { adminApi } from "../../api";
 import Pagination from "../../components/Pagination";
 import { useToast } from "../../context/ToastContext";
@@ -21,6 +21,7 @@ const TABS = [
   { key: "SKILL", label: "技能", icon: Sparkles },
   { key: "DEMAND", label: "需求", icon: Files },
   { key: "PROJECT", label: "项目", icon: FolderKanban },
+  { key: "REVIEW", label: "评价", icon: MessageSquare },
 ];
 
 const SKILL_STATUS_VIEW = {
@@ -29,7 +30,9 @@ const SKILL_STATUS_VIEW = {
 };
 
 function statusOf(type, status) {
-  if (type === "SKILL") return SKILL_STATUS_VIEW[status] ?? SKILL_STATUS_VIEW.VISIBLE;
+  if (type === "SKILL" || type === "REVIEW") {
+    return SKILL_STATUS_VIEW[status] ?? SKILL_STATUS_VIEW.VISIBLE;
+  }
   if (type === "DEMAND") return viewOf(DEMAND_STATUS_VIEW, status);
   return viewOf(PROJECT_STATUS_VIEW, status);
 }
@@ -108,7 +111,7 @@ export default function AdminContentPage() {
     <div className="admin-page">
       <AdminHead
         title="内容管理"
-        lead="跨用户查看技能、需求与项目，删除单条内容不会影响发布者的账号。"
+        lead="跨用户查看技能、需求、项目与评价，删除单条内容不会影响账号本身。"
       />
 
       <div className="admin-tabs" role="tablist" aria-label="内容类型">
@@ -178,7 +181,7 @@ export default function AdminContentPage() {
                 <thead>
                   <tr>
                     <th>标题</th>
-                    <th>发布者</th>
+                    <th>{type === "REVIEW" ? "评价者" : "发布者"}</th>
                     <th>状态</th>
                     <th>发布时间</th>
                     <th className="is-right">操作</th>
@@ -246,7 +249,7 @@ export default function AdminContentPage() {
       <ConfirmModal
         open={Boolean(target)}
         title="删除内容"
-        lead={target ? `即将删除「${target.title}」，发布者 @${target.ownerAccount} 的账号不受影响。` : ""}
+        lead={target ? `即将删除「${target.title}」，归属账号 @${target.ownerAccount} 不受影响。` : ""}
         confirmLabel="删除内容"
         saving={deleting}
         onConfirm={confirmDelete}

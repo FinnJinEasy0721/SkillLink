@@ -1,13 +1,29 @@
+import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, Star } from "lucide-react";
 import Avatar from "./Avatar";
 
 export default function SkillCard({ skill, onOpen }) {
+  const navigate = useNavigate();
   const open = () => onOpen?.(skill);
   const onKeyDown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       open();
     }
+  };
+
+  // 头像与名字可点进对方主页；没有 ownerId（离线演示数据）时退回纯展示
+  const ownerId = skill.ownerId ?? null;
+  const openOwner = (event) => {
+    if (!ownerId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    navigate(`/users/${ownerId}`);
+  };
+  const onOwnerKeyDown = (event) => {
+    if (!ownerId) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    openOwner(event);
   };
 
   return (
@@ -20,10 +36,19 @@ export default function SkillCard({ skill, onOpen }) {
       aria-label={`查看${skill.name}的技能：${skill.title}`}
     >
       <div className="skill-card__top">
-        <Avatar variant={skill.avatar} name={skill.name} size={48} decorative />
-        <div className="skill-card__identity">
-          <h3>{skill.name}</h3>
-          <p>{skill.major}</p>
+        <div
+          className={`skill-card__person ${ownerId ? "is-link" : ""}`.trim()}
+          role={ownerId ? "link" : undefined}
+          tabIndex={ownerId ? 0 : undefined}
+          title={ownerId ? `查看 ${skill.name} 的个人主页` : undefined}
+          onClick={openOwner}
+          onKeyDown={onOwnerKeyDown}
+        >
+          <Avatar variant={skill.avatar} name={skill.name} size={48} decorative />
+          <div className="skill-card__identity">
+            <h3>{skill.name}</h3>
+            <p>{skill.major}</p>
+          </div>
         </div>
         <span className={`status-pill status-pill--${skill.statusTone}`}>
           <span />

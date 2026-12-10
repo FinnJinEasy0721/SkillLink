@@ -10,6 +10,7 @@ import {
   Pencil,
   Rocket,
   Send,
+  ShieldAlert,
   Star,
   Target,
   Trash2,
@@ -18,10 +19,12 @@ import {
 } from "lucide-react";
 import Modal from "./Modal";
 import Avatar from "./Avatar";
+import UserAvatarLink from "./UserAvatarLink";
 import ReviewModal from "./ReviewModal";
 import ReviewList from "./ReviewList";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { useReport } from "../context/ReportContext";
 import { useReviewable } from "../hooks/useReviewable";
 import { conversationApi, projectApi, toProjectApplicationViews } from "../api";
 
@@ -37,6 +40,7 @@ export default function ProjectDetailModal({
   const navigate = useNavigate();
   const { isLoggedIn, user } = useAuth();
   const { showToast } = useToast();
+  const { openReport } = useReport();
 
   const [applications, setApplications] = useState([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
@@ -389,7 +393,24 @@ export default function ProjectDetailModal({
           </div>
           <h2>{project.title}</h2>
           <p>{project.description}</p>
-          <div className="demand-detail-author">
+          <div
+            className={`demand-detail-author ${project.ownerId ? "is-link" : ""}`.trim()}
+            role={project.ownerId ? "link" : undefined}
+            tabIndex={project.ownerId ? 0 : undefined}
+            title={project.ownerId ? `查看 ${project.owner} 的个人主页` : undefined}
+            onClick={() => {
+              if (!project.ownerId) return;
+              onClose?.();
+              navigate(`/users/${project.ownerId}`);
+            }}
+            onKeyDown={(event) => {
+              if (!project.ownerId) return;
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              onClose?.();
+              navigate(`/users/${project.ownerId}`);
+            }}
+          >
             <Avatar variant={project.avatar} name={project.owner} size={40} decorative />
             <div>
               <strong>{project.owner}</strong>
@@ -462,7 +483,12 @@ export default function ProjectDetailModal({
               <ul className="member-list">
                 {members.map((member) => (
                   <li key={member.id}>
-                    <Avatar variant={member.avatar} name={member.name} size={34} decorative />
+                    <UserAvatarLink
+                      userId={member.id}
+                      variant={member.avatar}
+                      name={member.name}
+                      size={34}
+                    />
                     <div className="member-list__main">
                       <strong>
                         {member.name}
@@ -505,11 +531,11 @@ export default function ProjectDetailModal({
                 <ul className="application-list">
                   {applications.map((application) => (
                     <li key={application.id}>
-                      <Avatar
+                      <UserAvatarLink
+                        userId={application.applicantId}
                         variant={application.avatar}
                         name={application.name}
                         size={34}
-                        decorative
                       />
                       <div className="application-list__main">
                         <div className="application-list__head">
@@ -629,6 +655,20 @@ export default function ProjectDetailModal({
       </div>
 
       <div className="detail-actions">
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() =>
+            openReport({
+              targetType: "PROJECT",
+              targetId: project.id,
+              targetTitle: project.title,
+            })
+          }
+        >
+          <ShieldAlert size={16} />
+          举报
+        </button>
         {secondaryAction}
         {primaryAction}
       </div>

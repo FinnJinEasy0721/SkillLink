@@ -1,9 +1,19 @@
 import { useId } from "react";
+import { ANONYMOUS_AVATAR_LABEL } from "../utils/format";
 
+/**
+ * 头像配色表：[底色, 主色]。
+ * 匿名头像沿用同一套配色，只把图案换成「匿」字，所以每个 variant 都要有一组颜色，
+ * 否则匿名头像会全部退化成默认蓝，失去"沿用原头像配色"的意义。
+ */
 const PALETTES = {
   chen: ["#DCE9FF", "#3978F6"],
   suda: ["#F0E9FF", "#8067E8"],
   man: ["#FFF1DC", "#DD9A32"],
+  lin: ["#DCE9FF", "#3978F6"],
+  mia: ["#EEE8FF", "#6F57D8"],
+  ajie: ["#FFF0DC", "#3F8563"],
+  zhou: ["#FFE8EC", "#D44F77"],
 };
 
 function LinPortrait() {
@@ -138,16 +148,18 @@ export default function Avatar({
   size = 48,
   className = "",
   decorative = false,
+  masked = false,
 }) {
   const rawId = useId().replace(/:/g, "");
   const clipId = `avatar-clip-${rawId}`;
   const Portrait = PORTRAITS[variant];
   const palette = PALETTES[variant] ?? ["#EAF0FA", "#3978F6"];
   const initial = name?.trim()?.slice(0, 1) || "同";
+  const label = masked ? "匿名用户" : name;
 
   return (
     <span
-      className={`avatar ${className}`.trim()}
+      className={`avatar ${masked ? "avatar--masked" : ""} ${className}`.trim()}
       style={{ width: size, height: size, flexBasis: size }}
     >
       <svg
@@ -155,7 +167,7 @@ export default function Avatar({
         width={size}
         height={size}
         role={decorative ? undefined : "img"}
-        aria-label={decorative ? undefined : name}
+        aria-label={decorative ? undefined : label}
         aria-hidden={decorative ? "true" : undefined}
       >
         <defs>
@@ -164,7 +176,27 @@ export default function Avatar({
           </clipPath>
         </defs>
         <g clipPath={`url(#${clipId})`}>
-          {Portrait ? (
+          {masked ? (
+            <>
+              {/* 匿名头像：沿用该用户的配色，用统一的「匿」字覆盖掉所有身份特征。
+                  小尺寸（22-26px）下要靠字号撑起辨识度，所以不加人物轮廓等细节。 */}
+              <rect width="64" height="64" fill={palette[0]} />
+              <circle cx="53" cy="10" r="17" fill="#fff" opacity=".3" />
+              <circle cx="11" cy="57" r="19" fill="#fff" opacity=".2" />
+              <circle cx="32" cy="32" r="30" fill="none" stroke={palette[1]} strokeWidth="2" opacity=".14" />
+              <text
+                x="32"
+                y="43"
+                textAnchor="middle"
+                fontSize="33"
+                fontWeight="800"
+                fill={palette[1]}
+                fontFamily="Inter, Microsoft YaHei, sans-serif"
+              >
+                {ANONYMOUS_AVATAR_LABEL}
+              </text>
+            </>
+          ) : Portrait ? (
             <Portrait />
           ) : (
             <>

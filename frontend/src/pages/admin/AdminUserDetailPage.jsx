@@ -6,14 +6,17 @@ import {
   FileText,
   FolderKanban,
   KeyRound,
+  MessageSquare,
+  ShieldAlert,
   Sparkles,
   Trash2,
   UserRound,
 } from "lucide-react";
 import { adminApi } from "../../api";
 import Modal from "../../components/Modal";
+import BanModal from "./BanModal";
 import { useToast } from "../../context/ToastContext";
-import { DEMAND_STATUS_VIEW, PROJECT_STATUS_VIEW, viewOf } from "../../utils/enumMaps";
+import { BAN_CAPABILITY_VIEW, DEMAND_STATUS_VIEW, PROJECT_STATUS_VIEW, viewOf } from "../../utils/enumMaps";
 import {
   AdminEmpty,
   AdminError,
@@ -179,6 +182,9 @@ export default function AdminUserDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmAccount, setConfirmAccount] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [banOpen, setBanOpen] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewDeleting, setReviewDeleting] = useState(false);
 
   useAdminTitle(user ? `${user.name} · 用户详情` : "用户详情");
 
@@ -214,6 +220,21 @@ export default function AdminUserDetailPage() {
       showToast(deleteError?.message ?? "删除失败，请稍后再试", "error");
     } finally {
       setContentDeleting(false);
+    }
+  };
+
+  const handleDeleteReview = async () => {
+    if (!reviewTarget || reviewDeleting) return;
+    setReviewDeleting(true);
+    try {
+      await adminApi.deleteReview(reviewTarget.id);
+      showToast("该条评价已删除，评分会自动重算。", "success");
+      setReviewTarget(null);
+      load();
+    } catch (deleteError) {
+      showToast(deleteError?.message ?? "删除失败，请稍后再试", "error");
+    } finally {
+      setReviewDeleting(false);
     }
   };
 
@@ -405,6 +426,48 @@ export default function AdminUserDetailPage() {
               )}
             </div>
           </section>
+
+          <section className="admin-card">
+            <header className="admin-card__head">
+              <div>
+                <h2>评价记录</h2>
+                <p>该账号收到与发出的评价，共 {totals.reviews} 条，可逐条删除。</p>
+              </div>
+              <MessageSquare size={18} className="admin-card__icon" />
+            </header>
+
+            {!user.reviews || user.reviews.length === 0 ? (
+              <AdminEmpty title="还没有评价记录" />
+            ) : (
+              <ul className="admin-content-list">
+                {user.reviews.map((item) => (
+                  <li className="admin-content-row" key={item.id}>
+                    <div className="admin-content-row__text">
+                      <strong>
+                        {item.direction === "OUT" ? "发出的评价" : "收到的评价"} · {item.rating} 星
+                      </strong>
+                      <small>
+                        <CalendarDays size={12} />
+                        {formatDate(item.createdAt)} · {item.content || "（无文字评价）"}
+                      </small>
+                    </div>
+                    <Pill tone={item.status === "VISIBLE" ? "ok" : "off"}>
+                      {item.status === "VISIBLE" ? "展示中" : "已隐藏"}
+                    </Pill>
+                    <button
+                      type="button"
+                      className="admin-linkbtn is-danger"
+                      onClick={() => setReviewTarget(item)}
+                      disabled={item.status !== "VISIBLE"}
+                      aria-label={`删除该条 ${item.rating} 星评价`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
 
         <aside className="admin-detail__side">
@@ -455,6 +518,68 @@ export default function AdminUserDetailPage() {
                 重置密码
               </button>
             </div>
+          </section>
+
+          <section className="admin-card">
+            <header className="admin-card__head">
+              <div>
+                <h2>功能限制</h2>
+                <p>按功能维度拦截写操作，不影响登录与浏览。</p>
+              </div>
+              <ShieldAlert size={18} className="admin-card__icon" />
+            </header>
+
+            {user.restriction?.restricted ? (
+              <>
+                <ul className="admin-meta">
+                  <li>
+                    <span>当前状态</span>
+                    <strong><Pill tone="warn">受限中</Pill></strong>
+                  </li>
+                  <li>
+                    <span>受限功能</span>
+                    <strong>
+                      {user.restriction.items
+                        .map((item) => BAN_CAPABILITY_VIEW[item.capability]?.label ?? item.capability)
+                        .join("、")}
+                    </strong>
+                  </li>
+                  <li>
+                    <span>自动解除</span>
+                    <strong>
+                      {user.restriction.items.some((item) => item.expiresAt)
+                        ? formatDateTime(
+                            user.restriction.items.find((item) => item.expiresAt).expiresAt
+                          )
+                        : "永久，需手动解除"}
+                    </strong>
+                  </li>
+                  {user.restriction.reason && (
+                    <li><span>限制原因</span><strong>{user.restriction.reason}</strong></li>
+                  )}
+                </ul>
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() => setBanOpen(true)}
+                >
+                  <ShieldAlert size={15} />
+                  修改 / 解除限制
+                </button>
+              </>
+            ) : (
+              <div className="admin-card__note">
+                <p>该账号功能正常，暂未设置任何限制。</p>
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() => setBanOpen(true)}
+                >
+                  <ShieldAlert size={15} />
+                  设置功能限制
+                </button>
+              </div>
+            )}
           </section>
 
           <section className="admin-card">
@@ -546,6 +671,32 @@ export default function AdminUserDetailPage() {
         onClose={() => setResetOpen(false)}
         onDone={load}
       />
+
+      <BanModal
+        open={banOpen}
+        user={user}
+        current={user.restriction}
+        onClose={() => setBanOpen(false)}
+        onDone={load}
+      />
+
+      <ConfirmModal
+        open={Boolean(reviewTarget)}
+        title="删除这条评价"
+        lead={
+          reviewTarget
+            ? `即将删除该账号的 ${reviewTarget.rating} 星评价，主页评分会自动重算。`
+            : ""
+        }
+        confirmLabel="删除评价"
+        saving={reviewDeleting}
+        onConfirm={handleDeleteReview}
+        onClose={() => { if (!reviewDeleting) setReviewTarget(null); }}
+      >
+        <div className="admin-danger-note">
+          <p>采用软删除并自动备份，被评价人的评分与评价数会立即重新计算。</p>
+        </div>
+      </ConfirmModal>
 
       <ConfirmModal
         open={Boolean(contentTarget)}

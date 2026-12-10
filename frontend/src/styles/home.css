@@ -834,6 +834,31 @@
   min-width: 0;
 }
 
+/* 技能卡片：头像 + 名字可点进个人主页 */
+.skill-card__person {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border-radius: 14px;
+}
+
+.skill-card__person.is-link {
+  cursor: pointer;
+}
+
+.skill-card__person.is-link:hover .skill-card__identity h3 {
+  color: var(--brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.skill-card__person.is-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
 .skill-card__identity h3 {
   overflow: hidden;
   color: var(--ink);
@@ -1085,6 +1110,31 @@
   margin-top: 1px;
   color: var(--muted);
   font-size: 10px;
+}
+
+/* 作者区可点：进入对方个人主页。卡片整体也可点，所以只做轻微的悬停提示，不加按钮样式 */
+.demand-author.is-link,
+.demand-detail-author.is-link {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.demand-author.is-link strong,
+.demand-detail-author.is-link strong {
+  transition: color 0.15s var(--ease);
+}
+
+.demand-author.is-link:hover strong,
+.demand-detail-author.is-link:hover strong {
+  color: var(--brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.demand-author.is-link:focus-visible,
+.demand-detail-author.is-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
 }
 
 .demand-card__cta {
@@ -1625,6 +1675,23 @@
   color: var(--success-dark);
   font-size: 10.5px;
   font-weight: 500;
+}
+
+/* 技能详情：提供者区可点进个人主页 */
+.skill-detail-hero__person.is-link {
+  cursor: pointer;
+}
+
+.skill-detail-hero__person.is-link:hover h2 {
+  color: var(--brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.skill-detail-hero__person.is-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: 18px;
 }
 
 .detail-body {

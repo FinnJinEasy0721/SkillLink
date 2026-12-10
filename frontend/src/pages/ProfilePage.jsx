@@ -9,6 +9,7 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Star,
   Trash2,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import Avatar from "../components/Avatar";
 import ProfileBanner from "../components/ProfileBanner";
 import ProfileEditModal from "../components/ProfileEditModal";
 import SkillFormModal from "../components/SkillFormModal";
@@ -28,8 +30,11 @@ import SkillDetailModal from "../components/SkillDetailModal";
 import DemandDetailModal from "../components/DemandDetailModal";
 import ProjectDetailModal from "../components/ProjectDetailModal";
 import ReviewModal from "../components/ReviewModal";
+import MyReportsPanel from "../components/MyReportsPanel";
+import RestrictionNotice from "../components/RestrictionNotice";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { useReport } from "../context/ReportContext";
 import {
   demandApi,
   favoriteApi,
@@ -52,7 +57,7 @@ import {
   REVIEW_TARGET_VIEW,
   viewOf,
 } from "../utils/enumMaps";
-import { formatRating, formatRelativeTime } from "../utils/format";
+import { formatRating, formatRelativeTime, maskName } from "../utils/format";
 
 const SELF_TABS = [
   { id: "skills", label: "技能" },
@@ -61,6 +66,7 @@ const SELF_TABS = [
   { id: "favorites", label: "收藏" },
   { id: "applications", label: "申请" },
   { id: "reviews", label: "评价" },
+  { id: "reports", label: "我的举报" },
 ];
 
 const PUBLIC_TABS = [
@@ -90,21 +96,21 @@ const MOCK_REVIEWS = [
     rating: 5,
     content: "配合很顺畅，Unity 场景和 UI 都能独立搞定，沟通也及时。",
     createdAt: new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString(),
-    reviewer: { name: "Mia", avatarKey: "mia", major: "数字媒体" },
+    reviewer: { name: "林一凡", avatarKey: "lin" },
   },
   {
     id: "review_mock_2",
     rating: 5,
     content: "把自己的需求讲得很清楚，改需求也会提前沟通，合作体验很好。",
     createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-    reviewer: { name: "阿杰", avatarKey: "ajie", major: "艺术设计" },
+    reviewer: { name: "阿杰", avatarKey: "ajie" },
   },
   {
     id: "review_mock_3",
     rating: 4,
     content: "整体顺利，最后一周排期稍紧，建议下次预留更多缓冲时间。",
     createdAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(),
-    reviewer: { name: "小周", avatarKey: "zhou", major: "新闻传播" },
+    reviewer: { name: "周晓", avatarKey: "zhou" },
   },
 ];
 
@@ -129,6 +135,7 @@ export default function ProfilePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user: currentUser, isLoggedIn, restoring, updateUser } = useAuth();
   const { showToast } = useToast();
+  const { openReport } = useReport();
 
   const isSelf = !routeUserId || routeUserId === currentUser?.id;
   const profileUserId = isSelf ? currentUser?.id : routeUserId;
@@ -558,6 +565,8 @@ export default function ProfilePage() {
               onEdit={() => setEditOpen(true)}
             />
 
+            {isSelf && <RestrictionNotice />}
+
             {offline && (
               <div className="inline-alert inline-alert--info profile-offline">
                 <AlertCircle size={17} />
@@ -954,10 +963,14 @@ export default function ProfilePage() {
                     {reviews.map((review) => (
                       <li key={review.id}>
                         <div className="profile-review__head">
-                          <strong>{review.reviewer?.name ?? "同学"}</strong>
-                          <span>
-                            {[review.reviewer?.major, review.reviewer?.school].filter(Boolean).join(" · ")}
-                          </span>
+                          <Avatar
+                            variant={review.reviewer?.avatarKey ?? "lin"}
+                            name={review.reviewer?.name}
+                            size={28}
+                            masked
+                          />
+                          <strong>{maskName(review.reviewer?.name)}</strong>
+                          <span className="profile-review__anon">匿名评价</span>
                           <span className="profile-review__stars" aria-label={`${review.rating} 星`}>
                             {Array.from({ length: 5 }).map((_, index) => (
                               <Star
@@ -968,6 +981,22 @@ export default function ProfilePage() {
                             ))}
                           </span>
                           <time>{formatRelativeTime(review.createdAt)}</time>
+                          <button
+                            type="button"
+                            className="report-trigger"
+                            onClick={() =>
+                              openReport({
+                                targetType: "REVIEW",
+                                targetId: review.id,
+                                targetTitle: review.content || `${review.rating} 星评价`,
+                              })
+                            }
+                            aria-label="举报这条评价"
+                            title="举报这条评价"
+                          >
+                            <ShieldAlert size={13} />
+                            举报
+                          </button>
                         </div>
                         {review.dimensions && (
                           <div className="profile-review__dims">
@@ -986,6 +1015,8 @@ export default function ProfilePage() {
                 )}
               </section>
             )}
+
+            {activeTab === "reports" && isSelf && <MyReportsPanel />}
           </>
         ) : null}
       </main>

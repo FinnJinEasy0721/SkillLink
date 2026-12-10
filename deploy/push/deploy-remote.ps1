@@ -65,6 +65,7 @@ $pushDir = $PSScriptRoot
 $projectRoot = Split-Path -Parent (Split-Path -Parent $pushDir)
 $configPath = Join-Path $pushDir "config.json"
 $credPath = Join-Path $pushDir "credential.xml"
+$logPath = Join-Path $pushDir "last-deploy.log"
 
 function Write-Step([string]$text) {
     Write-Host ""
@@ -86,7 +87,15 @@ function Write-Warn2([string]$text) {
 function Stop-Deploy([string]$text) {
     Write-Host ""
     Write-Host "[失败] $text" -ForegroundColor Red
+    Stop-DeployLog
     exit 1
+}
+
+function Stop-DeployLog {
+    if ($script:transcriptOn) {
+        try { Stop-Transcript | Out-Null } catch { }
+        $script:transcriptOn = $false
+    }
 }
 
 # ---------------------------------------------------------------- 0. 凭据清理
@@ -100,28 +109,8 @@ if ($Forget) {
     exit 0
 }
 
-# ---------------------------------------------------------------- 1. 管理员权限（TrustedHosts 需要）
-$isAdmin = (New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin -and -not $DryRun) {
-    Write-Host "需要管理员权限（用于配置 WinRM 受信主机），正在提权…" -ForegroundColor Yellow
-    $argList = @(
-        "-NoProfile", "-ExecutionPolicy", "Bypass",
-        "-File", "`"$PSCommandPath`"",
-        "-User", "`"$User`"",
-        "-TargetPath", "`"$TargetPath`"",
-        "-Port", "$Port",
-        "-ServiceName", "`"$ServiceName`""
-    )
-    if ($Server) { $argList += @("-Server", "`"$Server`"") }
-    if ($InstallNode) { $argList += "-InstallNode" }
-    if ($NoPrompt) { $argList += "-NoPrompt" }
-    if ($RememberCredential) { $argList += "-RememberCredential" }
-    if ($NoShortcut) { $argList += "-NoShortcut" }
-    Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList $argList
-    exit 0
-}
-
-# ---------------------------------------------------------------- 2. 读取本地配置
+# ---------------------------------------------------------------- 1. 读取本地配置
+# 先把 config.json 读进来，后面判断「要不要提权」才有 Server 可用
 $saved = $null
 if (Test-Path $configPath) {
     try { $saved = Get-Content $configPath -Raw | ConvertFrom-Json } catch { $saved = $null }
@@ -133,6 +122,81 @@ if ($saved) {
     if (-not $PSBoundParameters.ContainsKey("TargetPath") -and $saved.TargetPath) { $TargetPath = $saved.TargetPath }
     if (-not $PSBoundParameters.ContainsKey("Port") -and $saved.Port) { $Port = [int]$saved.Port }
     if (-not $PSBoundParameters.ContainsKey("ServiceName") -and $saved.ServiceName) { $ServiceName = $saved.ServiceName }
+}
+
+# ---------------------------------------------------------------- 2. 管理员权限（仅当需要写 TrustedHosts）
+# 提权只为配置 WinRM 受信主机；本机已经信任这台服务器时完全不需要 UAC，
+# 否则每次更新都要点一次管理员确认，双击运行还容易因为弹窗被忽略而“看起来没反应”。
+$isAdmin = (New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin -and -not $DryRun) {
+    $needAdmin = $false
+    if (-not $Server) {
+        $needAdmin = $true
+    } else {
+        try {
+            $trustedValue = (Get-Item WSMan:\localhost\Client\TrustedHosts -ErrorAction Stop).Value
+            $trustedList = @($trustedValue -split "," | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            if ($trustedList -notcontains $Server -and $trustedList -notcontains "*") { $needAdmin = $true }
+        } catch {
+            $needAdmin = $true
+        }
+    }
+
+    if (-not $needAdmin) {
+        Write-Host "本机已信任 $Server，无需管理员权限，直接部署。" -ForegroundColor Green
+    } else {
+        Write-Host "需要管理员权限（用于配置 WinRM 受信主机），正在提权…" -ForegroundColor Yellow
+
+        # 只把「本次显式传进来的」参数带给提权后的实例。
+        # 以前这里把默认值（如 -Port 80）也无条件塞过去，会覆盖 config.json 里的 Port=8080，
+        # 提权后实例就拿着 80 去部署，被 IIS 占用后直接失败。
+        $argList = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"")
+        if ($PSBoundParameters.ContainsKey("Server") -and $Server) { $argList += @("-Server", "`"$Server`"") }
+        if ($PSBoundParameters.ContainsKey("User") -and $User) { $argList += @("-User", "`"$User`"") }
+        if ($PSBoundParameters.ContainsKey("TargetPath") -and $TargetPath) { $argList += @("-TargetPath", "`"$TargetPath`"") }
+        if ($PSBoundParameters.ContainsKey("Port") -and $Port) { $argList += @("-Port", "$Port") }
+        if ($PSBoundParameters.ContainsKey("ServiceName") -and $ServiceName) { $argList += @("-ServiceName", "`"$ServiceName`"") }
+        if ($InstallNode) { $argList += "-InstallNode" }
+        if ($NoPrompt) { $argList += "-NoPrompt" }
+        if ($RememberCredential) { $argList += "-RememberCredential" }
+        if ($NoShortcut) { $argList += "-NoShortcut" }
+
+        try {
+            $elevated = Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList $argList -PassThru -ErrorAction Stop
+            # 留在本窗口等它跑完，这样失败时不会只剩一个闪过去的黑框
+            $elevated.WaitForExit()
+            Write-Host ""
+            Write-Host "部署进程已结束（退出码 $($elevated.ExitCode)）。" -ForegroundColor Gray
+            if ($elevated.ExitCode -ne 0) {
+                Write-Host "这次没成功，完整过程见日志：" -ForegroundColor Yellow
+            } else {
+                Write-Host "完整过程见日志：" -ForegroundColor Gray
+            }
+            Write-Host "  $logPath" -ForegroundColor Gray
+        } catch {
+            Write-Host ""
+            Write-Host "[失败] 提权没有完成：$($_.Exception.Message)" -ForegroundColor Red
+            Write-Host "如果弹窗被关掉或没出现，请右键「以管理员身份运行」deploy.cmd 再试一次。" -ForegroundColor Yellow
+        }
+        exit 0
+    }
+}
+
+# 真正开始干活：全过程落一份日志，窗口关掉也能回看
+$script:transcriptOn = $false
+try {
+    Start-Transcript -Path $logPath -Force | Out-Null
+    $script:transcriptOn = $true
+} catch {
+    Write-Host "（无法写入部署日志：$($_.Exception.Message)）" -ForegroundColor Yellow
+}
+
+trap {
+    Write-Host ""
+    Write-Host "[异常] $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "出错位置：$($_.InvocationInfo.PositionMessage)" -ForegroundColor DarkGray
+    Stop-DeployLog
+    exit 1
 }
 
 # ---------------------------------------------------------------- 3. 交互补充必要信息
@@ -363,8 +427,19 @@ $excludeDirs = @(
 $excludeFiles = @(
     (Join-Path $projectRoot "backend\.env"),
     (Join-Path $pushDir "credential.xml"),
-    (Join-Path $pushDir "config.json")
+    (Join-Path $pushDir "config.json"),
+    (Join-Path $pushDir "last-deploy.log")
 )
+
+# robocopy 的 /XD 只认真实路径，带通配符（如 backend\.tmp*）会以退出码 16 直接失败，
+# 所以这里把当前实际存在的临时验证目录逐个枚举出来再排除。
+$tmpDirs = @()
+$backendRoot = Join-Path $projectRoot "backend"
+if (Test-Path $backendRoot) {
+    $tmpDirs = @(Get-ChildItem -LiteralPath $backendRoot -Directory -Force -Filter ".tmp*" -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.FullName })
+}
+$excludeDirs = @($excludeDirs) + $tmpDirs
 
 $rcArgs = @($projectRoot, $staging, "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP", "/R:1", "/W:1")
 foreach ($dir in $excludeDirs) { $rcArgs += "/XD"; $rcArgs += $dir }
@@ -554,4 +629,7 @@ Write-Host "  远程日志 : $TargetPath\backend\logs\service-out.log"
 Write-Host ""
 Write-Host "  下次更新：双击桌面的「deploy.cmd」，或运行本目录的 deploy-remote.cmd"
 Write-Host "  未改动   : C:\inetpub\wwwroot 与 IIS 站点配置"
+Write-Host "  本次日志 : $logPath"
 Write-Host ""
+
+Stop-DeployLog

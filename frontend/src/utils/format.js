@@ -89,6 +89,22 @@ export function formatRating(value) {
   return number.toFixed(1);
 }
 
+/**
+ * 评价者匿名展示：只保留首字，其余字符全部替换为 *。
+ * 张三丰 -> 张**，李明 -> 李*，王 -> 王*，空值兜底为「匿」。
+ * 服务端已做同一套打码，这里再兜一次底，避免旧缓存数据漏出真实姓名。
+ */
+export function maskName(rawName) {
+  const text = String(rawName ?? "").trim();
+  if (!text) return "匿";
+  const chars = Array.from(text);
+  if (chars.length === 1) return `${chars[0]}*`;
+  return chars[0] + "*".repeat(chars.length - 1);
+}
+
+/** 匿名头像里的字，与用户名一起构成"这个人匿名了"的唯一提示。 */
+export const ANONYMOUS_AVATAR_LABEL = "匿";
+
 /** 分类技能数文案："48 个技能" */
 export function formatSkillCount(count) {
   return `${Number(count ?? 0)} 个技能`;

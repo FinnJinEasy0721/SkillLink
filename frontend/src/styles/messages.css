@@ -90,6 +90,26 @@
   background: var(--brand-soft);
 }
 
+/* 头像与正文拆成两个点击区：头像进主页，正文开会话 */
+.conversation-item__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.conversation-item__open:focus-visible {
+  outline: 2px solid var(--brand-line);
+  outline-offset: 2px;
+}
+
+
 .conversation-item__body {
   display: flex;
   flex: 1;

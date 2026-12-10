@@ -163,14 +163,26 @@ export const NotificationType = Object.freeze({
   TERMINATION_CONFIRMED: "TERMINATION_CONFIRMED",
   TERMINATION_REJECTED: "TERMINATION_REJECTED",
   TERMINATION_WITHDRAWN: "TERMINATION_WITHDRAWN",
+  REPORT_SUBMITTED: "REPORT_SUBMITTED",
+  REPORT_RESOLVED: "REPORT_RESOLVED",
+  ACCOUNT_RESTRICTED: "ACCOUNT_RESTRICTED",
+  ACCOUNT_RESTRICTION_LIFTED: "ACCOUNT_RESTRICTION_LIFTED",
+  REVIEW_REMOVED: "REVIEW_REMOVED",
   SYSTEM: "SYSTEM",
 });
 
+/**
+ * 举报对象类型。
+ * PROFILE 指公开主页里的资料内容（简介、头像等），USER 指账号整体行为；
+ * REVIEW 指合作评价内容，MESSAGE 指会话里的单条消息。
+ */
 export const ReportTargetType = Object.freeze({
   USER: "USER",
+  PROFILE: "PROFILE",
   SKILL: "SKILL",
   DEMAND: "DEMAND",
   PROJECT: "PROJECT",
+  REVIEW: "REVIEW",
   MESSAGE: "MESSAGE",
 });
 
@@ -179,6 +191,45 @@ export const ReportStatus = Object.freeze({
   REVIEWING: "REVIEWING",
   RESOLVED: "RESOLVED",
   REJECTED: "REJECTED",
+});
+
+/** 举报理由：用户勾选，可多选；OTHER 需配合补充说明。 */
+export const ReportReason = Object.freeze({
+  FAKE_INFO: "FAKE_INFO", // 发布虚假消息
+  FRAUD: "FRAUD", // 诈骗、骗取财物或个人信息
+  INACCURATE: "INACCURATE", // 信息有误、与事实不符
+  IDENTITY_FAKE: "IDENTITY_FAKE", // 冒充他人、虚假身份
+  INAPPROPRIATE: "INAPPROPRIATE", // 不良或违规内容
+  HARASSMENT: "HARASSMENT", // 骚扰、辱骂、人身攻击
+  SPAM: "SPAM", // 垃圾广告、重复刷屏
+  INFRINGEMENT: "INFRINGEMENT", // 盗用作品、侵犯他人权益
+  OFF_TOPIC: "OFF_TOPIC", // 内容与分类不符
+  OTHER: "OTHER", // 其他问题
+});
+
+/** 后台处理举报的动作。 */
+export const ReportAction = Object.freeze({
+  REVIEWING: "REVIEWING", // 标记处理中
+  RESOLVE: "RESOLVE", // 核实并处理
+  REJECT: "REJECT", // 驳回举报
+});
+
+/**
+ * 账号功能限制的能力维度。
+ * SPEAK     发言：发起会话、发送私信
+ * COOPERATE 合作：申请 / 审核 / 完成合作、提交评价
+ * PUBLISH   发布：发布或编辑技能、需求、项目、上传附件
+ * 限制只影响对应写操作，用户仍可正常浏览与登录。
+ */
+export const BanCapability = Object.freeze({
+  SPEAK: "SPEAK",
+  COOPERATE: "COOPERATE",
+  PUBLISH: "PUBLISH",
+});
+
+export const BanStatus = Object.freeze({
+  ACTIVE: "ACTIVE",
+  LIFTED: "LIFTED",
 });
 
 /**
@@ -197,4 +248,9 @@ export const ENUM_VALUES = Object.freeze({
   cooperationAction: Object.values(CooperationAction),
   visibility: Object.values(Visibility),
   contactPreference: Object.values(ContactPreference),
+  reportTargetType: Object.values(ReportTargetType),
+  reportStatus: Object.values(ReportStatus),
+  reportReason: Object.values(ReportReason),
+  reportAction: Object.values(ReportAction),
+  banCapability: Object.values(BanCapability),
 });

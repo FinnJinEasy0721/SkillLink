@@ -73,6 +73,11 @@ export const NOTIFICATION_TYPE_VIEW = {
   TERMINATION_CONFIRMED: { label: "合作已终止", tone: "muted" },
   TERMINATION_REJECTED: { label: "请求被驳回", tone: "muted" },
   TERMINATION_WITHDRAWN: { label: "请求已撤回", tone: "muted" },
+  REPORT_SUBMITTED: { label: "举报已提交", tone: "amber" },
+  REPORT_RESOLVED: { label: "举报处理结果", tone: "green" },
+  ACCOUNT_RESTRICTED: { label: "账号功能受限", tone: "amber" },
+  ACCOUNT_RESTRICTION_LIFTED: { label: "限制已解除", tone: "green" },
+  REVIEW_REMOVED: { label: "评价被移除", tone: "muted" },
   SYSTEM: { label: "系统通知", tone: "muted" },
 };
 
@@ -89,6 +94,53 @@ export const REVIEW_TARGET_VIEW = {
   DEMAND: { label: "需求合作", tone: "violet" },
   PROJECT: { label: "项目组队", tone: "blue" },
   CONVERSATION: { label: "技能合作", tone: "green" },
+};
+
+/** 举报对象类型。 */
+export const REPORT_TARGET_VIEW = {
+  USER: { label: "账号", tone: "blue" },
+  PROFILE: { label: "主页资料", tone: "violet" },
+  SKILL: { label: "技能", tone: "green" },
+  DEMAND: { label: "需求", tone: "amber" },
+  PROJECT: { label: "组队项目", tone: "blue" },
+  REVIEW: { label: "评价内容", tone: "violet" },
+  MESSAGE: { label: "私信消息", tone: "muted" },
+};
+
+/** 举报处理状态。 */
+export const REPORT_STATUS_VIEW = {
+  PENDING: { label: "待处理", tone: "amber" },
+  REVIEWING: { label: "处理中", tone: "blue" },
+  RESOLVED: { label: "已处理", tone: "green" },
+  REJECTED: { label: "已驳回", tone: "muted" },
+};
+
+/** 举报理由：label 用于列表与下拉，hint 是弹窗里的说明。 */
+export const REPORT_REASON_VIEW = {
+  FAKE_INFO: { label: "发布虚假消息", hint: "内容编造、与事实明显不符" },
+  FRAUD: { label: "诈骗", hint: "骗取财物、账号或个人信息" },
+  INACCURATE: { label: "信息有误", hint: "关键描述、时间或价格等信息错误" },
+  IDENTITY_FAKE: { label: "冒充他人", hint: "盗用身份、伪造校园认证" },
+  INAPPROPRIATE: { label: "不良违规内容", hint: "涉黄、涉政或其他不适宜内容" },
+  HARASSMENT: { label: "骚扰与人身攻击", hint: "辱骂、威胁、恶意纠缠" },
+  SPAM: { label: "垃圾广告", hint: "重复刷屏、导流或商业推广" },
+  INFRINGEMENT: { label: "侵犯权益", hint: "盗用图片、作品或他人成果" },
+  OFF_TOPIC: { label: "内容与分类不符", hint: "挂错分类、标题与内容无关" },
+  OTHER: { label: "其他问题", hint: "请在补充说明里描述具体情况" },
+};
+
+/** 账号功能限制的能力维度。 */
+export const BAN_CAPABILITY_VIEW = {
+  SPEAK: { label: "发言", hint: "发起会话、发送私信", tone: "amber" },
+  COOPERATE: { label: "合作", hint: "申请 / 审核 / 完成合作、提交评价", tone: "violet" },
+  PUBLISH: { label: "发布", hint: "发布或编辑技能、需求、项目与上传", tone: "blue" },
+};
+
+/** 限制记录的有效状态（EXPIRED 是读时计算出来的展示态）。 */
+export const BAN_STATUS_VIEW = {
+  ACTIVE: { label: "生效中", tone: "amber" },
+  EXPIRED: { label: "已到期", tone: "muted" },
+  LIFTED: { label: "已解除", tone: "green" },
 };
 
 export function viewOf(map, key, fallback) {

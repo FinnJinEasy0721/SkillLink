@@ -3,11 +3,13 @@ import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react
 import {
   AlertCircle,
   Files,
+  Flag,
   KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
   ScrollText,
+  ShieldAlert,
   ShieldCheck,
   Users,
   X,
@@ -22,6 +24,8 @@ const NAV = [
   { to: "/admin", label: "概览", icon: LayoutDashboard, end: true },
   { to: "/admin/users", label: "用户管理", icon: Users },
   { to: "/admin/content", label: "内容管理", icon: Files },
+  { to: "/admin/reports", label: "举报管理", icon: Flag },
+  { to: "/admin/bans", label: "功能限制", icon: ShieldAlert },
   { to: "/admin/logs", label: "操作日志", icon: ScrollText },
 ];
 

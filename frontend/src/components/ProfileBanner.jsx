@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, Briefcase, Clock3, Pencil, ShieldQuestion, Star, Wrench } from "lucide-react";
+import { BadgeCheck, Briefcase, Clock3, Pencil, ShieldAlert, ShieldQuestion, Star, Wrench } from "lucide-react";
 import Avatar from "./Avatar";
 import { resolveMediaUrl } from "../api";
+import { useReport } from "../context/ReportContext";
 import { formatRating } from "../utils/format";
 
 const VERIFICATION_VIEW = {
@@ -12,8 +13,10 @@ const VERIFICATION_VIEW = {
 };
 
 export default function ProfileBanner({ profile, isSelf, onEdit }) {
+  const { openReport } = useReport();
   const [avatarBroken, setAvatarBroken] = useState(false);
   const avatarSrc = resolveMediaUrl(profile.avatarUrl);
+  const profileUserId = profile.id ?? profile.userId ?? null;
 
   // 更换头像后重新尝试加载，避免沿用上一次的加载失败状态
   useEffect(() => {
@@ -72,12 +75,44 @@ export default function ProfileBanner({ profile, isSelf, onEdit }) {
           <p className="profile-banner__bio">
             {profile.bio || (isSelf ? "写一句简介，让同学更快认识你。" : "这位同学还没有填写简介。")}
           </p>
+          {!isSelf && profileUserId && (
+            <button
+              type="button"
+              className="report-trigger profile-banner__report-link"
+              onClick={() =>
+                openReport({
+                  targetType: "PROFILE",
+                  targetId: profileUserId,
+                  targetTitle: `${profile.name} 的主页资料`,
+                })
+              }
+            >
+              <ShieldAlert size={13} />
+              举报主页资料
+            </button>
+          )}
         </div>
 
         {isSelf && (
           <button type="button" className="btn btn--outline btn--md profile-banner__edit" onClick={onEdit}>
             <Pencil size={15} />
             编辑资料
+          </button>
+        )}
+        {!isSelf && profileUserId && (
+          <button
+            type="button"
+            className="btn btn--outline btn--md profile-banner__edit"
+            onClick={() =>
+              openReport({
+                targetType: "USER",
+                targetId: profileUserId,
+                targetTitle: `@${profile.account ?? profile.name}`,
+              })
+            }
+          >
+            <ShieldAlert size={15} />
+            举报账号
           </button>
         )}
       </div>

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import Avatar from "../components/Avatar";
+import UserAvatarLink from "../components/UserAvatarLink";
 import ReviewModal from "../components/ReviewModal";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -318,11 +318,12 @@ export default function RecordsPage() {
         }}
       >
         <div className="record-card__main">
-          <Avatar
+          {/* 整卡点击进会话，所以头像自己会阻止冒泡：点头像去对方主页，点其他地方进会话 */}
+          <UserAvatarLink
+            userId={peer?.id}
             variant={peer?.avatarKey ?? "lin"}
             name={peer?.name ?? conversation.title ?? "同学"}
             size={44}
-            decorative
           />
           <div className="record-card__info">
             <div className="record-card__top">

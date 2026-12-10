@@ -32,6 +32,8 @@ import {
 import { FavoriteRepository, ReviewRepository } from "./models/interaction.repository.js";
 import { NotificationRepository } from "./models/notification.repository.js";
 import { AttachmentRepository } from "./models/attachment.repository.js";
+import { ReportRepository } from "./models/report.repository.js";
+import { BanRepository } from "./models/ban.repository.js";
 
 import { createReadModel } from "./services/readModel.service.js";
 import { createAuthService } from "./services/auth.service.js";
@@ -48,6 +50,8 @@ import { createUploadService } from "./services/upload.service.js";
 import { createUserService } from "./services/user.service.js";
 import { createHomeService } from "./services/home.service.js";
 import { createAdminService } from "./services/admin.service.js";
+import { createReportService } from "./services/report.service.js";
+import { createBanService } from "./services/ban.service.js";
 
 import { createTokenService } from "./utils/token.js";
 
@@ -82,6 +86,8 @@ export function buildRepositories(db) {
     reviewRepository: new ReviewRepository(db.store("reviews")),
     notificationRepository: new NotificationRepository(db.store("notifications")),
     attachmentRepository: new AttachmentRepository(db.store("attachments")),
+    reportRepository: new ReportRepository(db.store("reports")),
+    banRepository: new BanRepository(db.store("userBans")),
   };
 }
 
@@ -121,7 +127,15 @@ export function buildServices(repositories) {
   const userService = createUserService({ repositories, readModel });
   const uploadService = createUploadService(repositories);
   const homeService = createHomeService({ repositories, readModel, categoryService });
-  const adminService = createAdminService({ repositories, tokenService });
+  const reportService = createReportService({ repositories, notificationService });
+  const banService = createBanService({ repositories, notificationService });
+  const adminService = createAdminService({
+    repositories,
+    tokenService,
+    reportService,
+    banService,
+    notificationService,
+  });
 
   return {
     tokenService,
@@ -139,6 +153,8 @@ export function buildServices(repositories) {
     userService,
     uploadService,
     adminService,
+    reportService,
+    banService,
   };
 }
 

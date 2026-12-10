@@ -16,6 +16,8 @@ users
  ├─ 1:N projects
  ├─ N:M favorites
  ├─ 1:N notifications
+ ├─ 1:N user_bans (按功能限制)
+ ├─ 1:N reports (reporter)
  └─ 1:N reviews (reviewer / reviewee)
 
 skills
@@ -42,6 +44,9 @@ conversations
 
 reviews / favorites / notifications / attachments / reports
  └─ 通过 target_type + target_id 或 user_id 关联
+
+user_bans
+ └─ N:1 users；按 capability + expires_at 记录按功能维度的限制
 ~~~
 
 ---
@@ -382,18 +387,53 @@ messages：
 | width / height | int | 图片可选 |
 | created_at | datetime | |
 
-### 3.20 reports（可选，但建议）
+### 3.20 reports
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | id | varchar(36) | PK |
 | reporter_id | varchar(36) | 举报人 |
-| target_type | varchar(20) | USER / SKILL / DEMAND / PROJECT / MESSAGE |
-| target_id | varchar(36) | |
-| reason | varchar(40) | 原因枚举 |
-| detail | varchar(500) | |
+| target_type | varchar(20) | USER / PROFILE / SKILL / DEMAND / PROJECT / REVIEW / MESSAGE |
+| target_id | varchar(36) | 被举报对象 |
+| target_title | varchar(120) | 目标标题快照 |
+| target_link | varchar(200) | 前端定位链接快照 |
+| target_owner_id | varchar(36) | 被举报内容归属账号快照 |
+| reasons | json / varchar[] | 理由枚举数组，最多 3 项 |
+| detail | varchar(500) | 补充说明 |
 | status | varchar(20) | PENDING / REVIEWING / RESOLVED / REJECTED |
+| handled_by_account | varchar(50) | 处理管理员账号 |
+| handled_at | datetime | 处理时间 |
+| resolution | varchar(300) | 处理备注 |
 | created_at | datetime | |
+
+说明：
+
+- 举报理由与处理状态只存英文枚举，中文文案由前端 `utils/enumMaps.js` 映射。
+- `target_title` / `target_link` / `target_owner_id` 是**落库快照**：目标后续被删除或改名，后台仍能看到当初举报的是什么。目标是否已删除由服务层读时判断，输出 `targetRemoved`。
+- 同一举报人对同一对象存在未处理举报时不允许重复提交。
+- 用户端视图不返回处理人等后台字段，由 `mappers/report.mapper.js` 的 `toMineReport` 控制。
+
+### 3.21 user_bans
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | varchar(36) | PK |
+| user_id | varchar(36) | 被限制账号 |
+| restrictions | json | `[{ capability, expiresAt }]`，每项能力可单独设置解除时间 |
+| reason | varchar(200) | 限制原因 |
+| status | varchar(20) | ACTIVE / LIFTED |
+| created_by_account | varchar(50) | 设置人 |
+| lifted_at | datetime | 解除时间 |
+| lifted_by_account | varchar(50) | 解除人 |
+| lift_note | varchar(200) | 解除备注 |
+| created_at | datetime | |
+
+说明：
+
+- `capability` 取 `SPEAK` / `COOPERATE` / `PUBLISH`；`expiresAt` 为空表示永久。
+- 到期是**读时惰性判定**：请求时用 `isPast(expiresAt)` 计算，不改写记录、不需要定时任务；展示态 `effectiveStatus` 取 `ACTIVE` / `EXPIRED` / `LIFTED`。
+- 同一时刻每个用户只有一条 `ACTIVE` 记录；新设置会覆盖旧记录（旧记录置为 `LIFTED` 保留审计）。
+- 与 `users.status` 完全解耦：限制只拦对应写接口（返回 `40301`），用户仍能登录与浏览。
 
 ---
 
@@ -471,9 +511,30 @@ DRAFT → RECRUITING → IN_PROGRESS → PENDING_CONFIRM → COMPLETED
 | 枚举 | 值 |
 | --- | --- |
 | MessageType | TEXT / IMAGE / FILE / SYSTEM |
-| NotificationType | DEMAND_APPLICATION / APPLICATION_RESULT / PROJECT_INVITE / PROJECT_APPLICATION / REVIEW_RECEIVED / COOPERATION_CONFIRMED / COOPERATION_COMPLETED / TERMINATION_REQUESTED / TERMINATION_CONFIRMED / TERMINATION_REJECTED / TERMINATION_WITHDRAWN / SYSTEM |
+| NotificationType | DEMAND_APPLICATION / APPLICATION_RESULT / PROJECT_INVITE / PROJECT_APPLICATION / REVIEW_RECEIVED / COOPERATION_CONFIRMED / COOPERATION_COMPLETED / TERMINATION_REQUESTED / TERMINATION_CONFIRMED / TERMINATION_REJECTED / TERMINATION_WITHDRAWN / REPORT_SUBMITTED / REPORT_RESOLVED / ACCOUNT_RESTRICTED / ACCOUNT_RESTRICTION_LIFTED / REVIEW_REMOVED / SYSTEM |
 | FavoriteTargetType | SKILL / DEMAND / PROJECT / USER |
-| ReviewTargetType | DEMAND / PROJECT |
+| ReviewTargetType | DEMAND / PROJECT / CONVERSATION |
+
+### 4.7 举报与功能限制
+
+| 枚举 | 值 | 说明 |
+| --- | --- | --- |
+| ReportTargetType | USER / PROFILE / SKILL / DEMAND / PROJECT / REVIEW / MESSAGE | `PROFILE` 指主页资料，`USER` 指账号整体行为 |
+| ReportReason | FAKE_INFO / FRAUD / INACCURATE / IDENTITY_FAKE / INAPPROPRIATE / HARASSMENT / SPAM / INFRINGEMENT / OFF_TOPIC / OTHER | 可多选，最多 3 项 |
+| ReportStatus | PENDING / REVIEWING / RESOLVED / REJECTED | 处理状态 |
+| ReportAction | REVIEWING / RESOLVE / REJECT | 后台处理动作 |
+| BanCapability | SPEAK / COOPERATE / PUBLISH | 发言 / 合作 / 发布 |
+| BanStatus | ACTIVE / LIFTED | 记录状态；`EXPIRED` 是读时计算的展示态，不入库 |
+| ReviewStatus | VISIBLE / HIDDEN | 评价删除采用 `HIDDEN` 软删 |
+
+状态流转：
+
+~~~text
+PENDING → REVIEWING → RESOLVED / REJECTED
+（下架被举报内容时直接置为 RESOLVED）
+
+ACTIVE → 到期（读时判定为 EXPIRED）/ 提前解除（LIFTED）/ 被新设置覆盖（LIFTED）
+~~~
 
 ---
 
@@ -488,6 +549,8 @@ DRAFT → RECRUITING → IN_PROGRESS → PENDING_CONFIRM → COMPLETED
 - favorites (user_id, target_type, target_id) 唯一。
 - reviews (target_type, target_id, reviewer_id, reviewee_id) 唯一。
 - project_members (project_id, user_id) 唯一。
+- user_bans：同一 user_id 同时最多一条 ACTIVE 记录（业务约束，新设置覆盖旧记录）。
+- reports：同一 (reporter_id, target_type, target_id) 在 PENDING / REVIEWING 状态下最多一条（业务约束）。
 
 ### 5.2 业务约束
 
@@ -495,10 +558,14 @@ DRAFT → RECRUITING → IN_PROGRESS → PENDING_CONFIRM → COMPLETED
 - 同一需求同一用户最多一条 PENDING / APPROVED 申请。
 - 需求不是 RECRUITING 时不能新增申请。
 - 技能 / 需求 / 项目被软删除后，详情接口返回 40400。
-- 评分的平均值由 reviews 聚合，不能直接信任客户端传值。
+- 评分的平均值由 reviews 聚合，不能直接信任客户端传值；评价不设时间窗口，提交后长期可见。
 - 完成合作数由 COMPLETED 记录聚合，不能手工改。
 - 会话成员才能读取消息；非成员返回 40300。
-- 评价必须基于已完成的合作。
+- 评价必须基于已完成的合作；同一合作同一被评价人只能评价一次。
+- 评价删除采用软删（HIDDEN）：唯一性检查不区分状态，硬删会让用户重复评价同一合作；删除后须重算总评与维度均分。
+- 不能举报自己或自己发布的内容；举报落库保存目标快照，目标删除后后台仍可追溯。
+- 账号功能限制只拦 SPEAK / COOPERATE / PUBLISH 对应的写接口，返回 40301；不影响登录与浏览，到期读时判定。
+- 举报处理、功能限制设置 / 解除、评价删除、下架被举报内容都写 adminLogs，记录操作者、对象与 IP。
 
 ### 5.3 推荐索引
 
@@ -512,7 +579,9 @@ project_applications(project_id, status)
 conversation_members(user_id), messages(conversation_id, created_at)
 notifications(user_id, is_read, created_at)
 favorites(user_id, created_at)
-reviews(reviewee_id, created_at)
+reviews(reviewee_id, created_at), reviews(reviewer_id, created_at)
+reports(reporter_id, created_at), reports(status, target_type, created_at)
+user_bans(user_id, status), user_bans(status, created_at)
 ~~~
 
 ---

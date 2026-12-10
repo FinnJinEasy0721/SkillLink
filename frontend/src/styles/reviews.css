@@ -284,6 +284,22 @@
   font-weight: 600;
 }
 
+/* 匿名标记：姓名被打码时补一句说明，避免看起来像数据缺失 */
+.detail-review__anon,
+.profile-review__head > span.profile-review__anon {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
 .detail-review__stars {
   display: inline-flex;
   gap: 1px;

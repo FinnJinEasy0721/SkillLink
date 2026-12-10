@@ -62,6 +62,60 @@ export function logs({ page = 1, pageSize = 20 } = {}) {
   return http.get(`/admin/logs${toQuery({ page, pageSize })}`, AS_ADMIN);
 }
 
+/* ---------------------------------------------------------- 举报管理 */
+
+export function reports({ status = "", targetType = "", keyword = "", page = 1, pageSize = 12 } = {}) {
+  return http.get(`/admin/reports${toQuery({ status, targetType, keyword, page, pageSize })}`, AS_ADMIN);
+}
+
+export function report(id) {
+  return http.get(`/admin/reports/${id}`, AS_ADMIN);
+}
+
+export function resolveReport(id, { action, note = "" }) {
+  return http.patch(`/admin/reports/${id}`, { action, note }, AS_ADMIN);
+}
+
+export function removeReportTarget(id) {
+  return http.post(`/admin/reports/${id}/remove-target`, {}, AS_ADMIN);
+}
+
+/* ------------------------------------------------------ 账号功能限制 */
+
+export function bans({ status = "", keyword = "", page = 1, pageSize = 12 } = {}) {
+  return http.get(`/admin/bans${toQuery({ status, keyword, page, pageSize })}`, AS_ADMIN);
+}
+
+export function setBan({ userId, capabilities, expiresAt = null, reason = "" }) {
+  return http.post(`/admin/bans`, { userId, capabilities, expiresAt, reason }, AS_ADMIN);
+}
+
+export function liftBan(id, { note = "" } = {}) {
+  return http.post(`/admin/bans/${id}/lift`, { note }, AS_ADMIN);
+}
+
+export function liftBanByUser({ userId, note = "" }) {
+  return http.post(`/admin/bans/lift-user`, { userId, note }, AS_ADMIN);
+}
+
+export function userRestrictions(id) {
+  return http.get(`/admin/users/${id}/restrictions`, AS_ADMIN);
+}
+
+/* ---------------------------------------------------------- 评价管理 */
+
+export function userReviews(id, { page = 1, pageSize = 12 } = {}) {
+  return http.get(`/admin/users/${id}/reviews${toQuery({ page, pageSize })}`, AS_ADMIN);
+}
+
+export function reviews({ userId = "", keyword = "", page = 1, pageSize = 12 } = {}) {
+  return http.get(`/admin/reviews${toQuery({ userId, keyword, page, pageSize })}`, AS_ADMIN);
+}
+
+export function deleteReview(id) {
+  return http.delete(`/admin/reviews/${id}`, AS_ADMIN);
+}
+
 export default {
   login,
   me,
@@ -76,4 +130,16 @@ export default {
   content,
   deleteContent,
   logs,
+  reports,
+  report,
+  resolveReport,
+  removeReportTarget,
+  bans,
+  setBan,
+  liftBan,
+  liftBanByUser,
+  userRestrictions,
+  userReviews,
+  reviews,
+  deleteReview,
 };

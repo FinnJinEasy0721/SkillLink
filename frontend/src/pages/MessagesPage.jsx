@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import Avatar from "../components/Avatar";
+import UserAvatarLink from "../components/UserAvatarLink";
 import ReviewModal from "../components/ReviewModal";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -386,32 +386,40 @@ export default function MessagesPage() {
                   const peer = peerOf(conversation);
                   return (
                     <li key={conversation.id}>
-                      <button
-                        type="button"
+                      <div
                         className={`conversation-item ${
                           activeId === conversation.id ? "is-active" : ""
                         }`}
-                        onClick={() => navigate(`/messages/${conversation.id}`)}
                       >
-                        <Avatar
+                        {/* 头像单独可点进对方主页，点会话正文才进入会话 */}
+                        <UserAvatarLink
+                          userId={peer?.id}
                           variant={peer?.avatarKey ?? "lin"}
                           name={peer?.name ?? conversation.title ?? "同学"}
                           size={42}
-                          decorative
                         />
-                        <span className="conversation-item__body">
-                          <span className="conversation-item__top">
-                            <strong>{peer?.name ?? conversation.title ?? "同学"}</strong>
-                            <time>{formatRelativeTime(conversation.lastMessageAt ?? conversation.createdAt)}</time>
+                        <button
+                          type="button"
+                          className="conversation-item__open"
+                          onClick={() => navigate(`/messages/${conversation.id}`)}
+                          aria-label={`打开与 ${peer?.name ?? conversation.title ?? "同学"} 的会话`}
+                        >
+                          <span className="conversation-item__body">
+                            <span className="conversation-item__top">
+                              <strong>{peer?.name ?? conversation.title ?? "同学"}</strong>
+                              <time>
+                                {formatRelativeTime(conversation.lastMessageAt ?? conversation.createdAt)}
+                              </time>
+                            </span>
+                            <span className="conversation-item__preview">
+                              {previewOf(conversation.lastMessage)}
+                            </span>
                           </span>
-                          <span className="conversation-item__preview">
-                            {previewOf(conversation.lastMessage)}
-                          </span>
-                        </span>
-                        {conversation.unreadCount > 0 && (
-                          <span className="conversation-item__badge">{conversation.unreadCount}</span>
-                        )}
-                      </button>
+                          {conversation.unreadCount > 0 && (
+                            <span className="conversation-item__badge">{conversation.unreadCount}</span>
+                          )}
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -431,11 +439,11 @@ export default function MessagesPage() {
                   >
                     <ArrowLeft size={18} />
                   </button>
-                  <Avatar
+                  <UserAvatarLink
+                    userId={activePeer?.id}
                     variant={activePeer?.avatarKey ?? "lin"}
                     name={activePeer?.name ?? "同学"}
                     size={34}
-                    decorative
                   />
                   <div className="messages-chat__title">
                     <strong>{activePeer?.name ?? "会话"}</strong>
@@ -609,11 +617,11 @@ export default function MessagesPage() {
                       return (
                         <div className={`message ${mine ? "message--mine" : ""}`} key={message.id}>
                           {!mine && (
-                            <Avatar
+                            <UserAvatarLink
+                              userId={message.sender?.id}
                               variant={message.sender?.avatarKey ?? "lin"}
                               name={message.sender?.name ?? "同学"}
                               size={30}
-                              decorative
                             />
                           )}
                           <div className="message__bubble">

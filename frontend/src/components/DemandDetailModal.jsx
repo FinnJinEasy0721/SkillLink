@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Gift,
   MessageCircle,
+  ShieldAlert,
   Star,
   Users,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import ReviewModal from "./ReviewModal";
 import ReviewList from "./ReviewList";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { useReport } from "../context/ReportContext";
 import { useReviewable } from "../hooks/useReviewable";
 import { conversationApi, demandApi, favoriteApi } from "../api";
 
@@ -29,6 +31,7 @@ export default function DemandDetailModal({ demand, open, onClose, onChanged }) 
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
   const { showToast } = useToast();
+  const { openReport } = useReport();
   const [applying, setApplying] = useState(false);
   const [favoriting, setFavoriting] = useState(false);
   const [chatting, setChatting] = useState(false);
@@ -167,7 +170,24 @@ export default function DemandDetailModal({ demand, open, onClose, onChanged }) 
           <span className={`type-pill type-pill--${demand.tone}`}>{demand.type}</span>
           <h2>{demand.title}</h2>
           <p>{demand.longDescription}</p>
-          <div className="demand-detail-author">
+          <div
+            className={`demand-detail-author ${demand.publisherId ? "is-link" : ""}`.trim()}
+            role={demand.publisherId ? "link" : undefined}
+            tabIndex={demand.publisherId ? 0 : undefined}
+            title={demand.publisherId ? `查看 ${demand.author} 的个人主页` : undefined}
+            onClick={() => {
+              if (!demand.publisherId) return;
+              onClose?.();
+              navigate(`/users/${demand.publisherId}`);
+            }}
+            onKeyDown={(event) => {
+              if (!demand.publisherId) return;
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              onClose?.();
+              navigate(`/users/${demand.publisherId}`);
+            }}
+          >
             <Avatar variant={demand.avatar} name={demand.author} size={40} decorative />
             <div>
               <strong>{demand.author}</strong>
@@ -225,6 +245,20 @@ export default function DemandDetailModal({ demand, open, onClose, onChanged }) 
       </div>
 
       <div className="detail-actions">
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() =>
+            openReport({
+              targetType: "DEMAND",
+              targetId: demand.id,
+              targetTitle: demand.title,
+            })
+          }
+        >
+          <ShieldAlert size={16} />
+          举报
+        </button>
         <button
           type="button"
           className={`btn ${favorited ? "btn--soft is-favorited" : "btn--outline"}`}

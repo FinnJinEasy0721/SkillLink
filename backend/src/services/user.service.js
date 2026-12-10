@@ -2,7 +2,15 @@ import ApiError from "../utils/ApiError.js";
 import { paginate } from "../utils/pagination.js";
 import { asText, includesKeyword, joinSearchable } from "../utils/text.js";
 import { assertOneOf } from "../utils/validate.js";
-import { ENUM_VALUES } from "../config/enums.js";
+import {
+  ApplicationStatus,
+  ConversationContextType,
+  CooperationStatus,
+  DemandStatus,
+  ENUM_VALUES,
+  ProjectMemberStatus,
+  ProjectStatus,
+} from "../config/enums.js";
 import { toPublicProfile, toCurrentUser } from "../mappers/user.mapper.js";
 import { toReview } from "../mappers/interaction.mapper.js";
 
@@ -15,6 +23,10 @@ export function createUserService({ repositories, readModel }) {
     skillRepository,
     demandRepository,
     demandApplicationRepository,
+    projectRepository,
+    projectMemberRepository,
+    conversationRepository,
+    conversationMemberRepository,
     reviewRepository,
     notificationRepository,
   } = repositories;
@@ -27,21 +39,92 @@ export function createUserService({ repositories, readModel }) {
     return user;
   }
 
-  async function statsOf(userId) {
-    const [skills, rating, demands] = await Promise.all([
-      skillRepository.listByUser(userId),
-      reviewRepository.averageRating(userId),
+  /**
+   * 合作次数 = 真实完成的合作数量，不再累加技能上的展示字段。
+   *
+   * 三类来源：
+   * - 需求：我发布且已完成的，以及我申请通过、需求已完成的那次合作
+   * - 项目：我发起且已完成的项目，以及我作为在队成员参与并已完成的项目
+   * - 会话：在「合作记录」里标记完成的合作（技能交换、私聊发起）
+   *
+   * 同一次合作可能同时出现在需求与会话两边（会话的 contextId 指向需求），
+   * 所以统一用 `demand:id` / `project:id` 作为去重键，避免一次合作算两次。
+   */
+  async function countCompletedCollabs(userId) {
+    const myConversationMemberships = await conversationMemberRepository.listByUserId(userId);
+
+    const [demands, applications, projects, projectMemberships, conversations] = await Promise.all([
       demandRepository.listActive(),
+      demandApplicationRepository.listByApplicantId(userId),
+      projectRepository.listActive(),
+      projectMemberRepository.listByUserId(userId),
+      conversationRepository.listByMemberIds(
+        myConversationMemberships.map((item) => item.conversationId)
+      ),
     ]);
 
-    const collabCount = skills.reduce((total, skill) => total + (skill.collabCount ?? 0), 0);
-    const completedDemands = demands.filter(
-      (demand) => demand.publisherId === userId && demand.status === "COMPLETED"
-    ).length;
+    const demandMap = new Map(demands.map((demand) => [demand.id, demand]));
+    const projectMap = new Map(projects.map((project) => [project.id, project]));
+    const completedKeys = new Set();
+
+    for (const demand of demands) {
+      if (demand.status === DemandStatus.COMPLETED && demand.publisherId === userId) {
+        completedKeys.add(`demand:${demand.id}`);
+      }
+    }
+    for (const application of applications) {
+      if (application.status !== ApplicationStatus.APPROVED) continue;
+      const demand = demandMap.get(application.demandId);
+      if (demand?.status === DemandStatus.COMPLETED) {
+        completedKeys.add(`demand:${demand.id}`);
+      }
+    }
+
+    for (const project of projects) {
+      if (project.status === ProjectStatus.COMPLETED && project.ownerId === userId) {
+        completedKeys.add(`project:${project.id}`);
+      }
+    }
+    for (const membership of projectMemberships) {
+      if (membership.status && membership.status !== ProjectMemberStatus.ACTIVE) continue;
+      const project = projectMap.get(membership.projectId);
+      if (project?.status === ProjectStatus.COMPLETED) {
+        completedKeys.add(`project:${project.id}`);
+      }
+    }
+
+    for (const conversation of conversations) {
+      const status = conversation.cooperationStatus ?? CooperationStatus.CONFIRMED;
+      if (status !== CooperationStatus.COMPLETED) continue;
+
+      if (
+        conversation.contextType === ConversationContextType.DEMAND &&
+        conversation.contextId
+      ) {
+        completedKeys.add(`demand:${conversation.contextId}`);
+      } else if (
+        conversation.contextType === ConversationContextType.PROJECT &&
+        conversation.contextId
+      ) {
+        completedKeys.add(`project:${conversation.contextId}`);
+      } else {
+        completedKeys.add(`conversation:${conversation.id}`);
+      }
+    }
+
+    return completedKeys.size;
+  }
+
+  async function statsOf(userId) {
+    const [skills, rating, collabCount] = await Promise.all([
+      skillRepository.listByUser(userId),
+      reviewRepository.averageRating(userId),
+      countCompletedCollabs(userId),
+    ]);
 
     return {
       skillCount: skills.filter((skill) => skill.isVisible !== false && !skill.deletedAt).length,
-      collabCount: collabCount + completedDemands,
+      collabCount,
       reviewCount: rating.count,
       ratingAvg: rating.average,
     };
@@ -173,7 +256,6 @@ export function createUserService({ repositories, readModel }) {
         review,
         reviewer: userMap.get(review.reviewerId) ?? null,
         reviewerProfile: profileMap.get(review.reviewerId) ?? null,
-        reviewerVerification: verificationMap.get(review.reviewerId) ?? "UNVERIFIED",
         reviewee: userMap.get(review.revieweeId) ?? null,
         revieweeProfile: profileMap.get(review.revieweeId) ?? null,
         revieweeVerification: verificationMap.get(review.revieweeId) ?? "UNVERIFIED",

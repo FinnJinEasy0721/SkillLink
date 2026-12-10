@@ -16,6 +16,7 @@ export * as reviewApi from "./reviews.js";
 export * as userApi from "./users.js";
 export * as uploadApi from "./uploads.js";
 export * as adminApi from "./admin.js";
+export * as reportApi from "./reports.js";
 
 export {
   API_BASE_URL,

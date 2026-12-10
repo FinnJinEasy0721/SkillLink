@@ -108,6 +108,11 @@ export const ADMIN_ACTION_VIEW = {
   USER_PURGE: { label: "彻底删除账号", tone: "bad" },
   USER_CONTENT_PURGE: { label: "清空用户内容", tone: "bad" },
   CONTENT_DELETE: { label: "删除内容", tone: "bad" },
+  REVIEW_DELETE: { label: "删除评价", tone: "bad" },
+  REPORT_RESOLVE: { label: "处理举报", tone: "warn" },
+  REPORT_TARGET_REMOVE: { label: "下架被举报内容", tone: "bad" },
+  USER_BAN_SET: { label: "设置功能限制", tone: "warn" },
+  USER_BAN_LIFT: { label: "解除功能限制", tone: "ok" },
 };
 
 export const TARGET_TYPE_LABEL = {
@@ -115,6 +120,11 @@ export const TARGET_TYPE_LABEL = {
   SKILL: "技能",
   DEMAND: "需求",
   PROJECT: "项目",
+  REVIEW: "评价",
+  PROFILE: "主页资料",
+  MESSAGE: "私信",
+  REPORT: "举报",
+  BAN: "功能限制",
   ADMIN: "管理员",
 };
 

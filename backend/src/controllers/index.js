@@ -12,6 +12,8 @@ import { createReviewController } from "./review.controller.js";
 import { createUserController } from "./user.controller.js";
 import { createUploadController } from "./upload.controller.js";
 import { createAdminController } from "./admin.controller.js";
+import { createReportController } from "./report.controller.js";
+import { createBanController } from "./ban.controller.js";
 
 /** controller 装配点：服务注入后返回按资源分组的方法集合。 */
 export function createControllers(services) {
@@ -30,6 +32,8 @@ export function createControllers(services) {
     user: createUserController(services),
     upload: createUploadController(services),
     admin: createAdminController(services),
+    report: createReportController(services),
+    ban: createBanController(services),
   };
 }
 

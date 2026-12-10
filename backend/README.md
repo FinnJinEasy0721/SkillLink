@@ -91,6 +91,14 @@ npm run smoke
 
 脚本会用独立端口（3999）和独立数据目录启动一份服务，覆盖 101 项断言：鉴权、首页、技能/需求、搜索、收藏、会话消息、需求申请与状态流转、技能增删改、项目组队、通知、评价（含四项维度、总评均值、待评价清单）、资料更新、文件上传、退出登录令牌失效、404 结构。结束时自动清理测试数据。
 
+内容治理另有一份独立脚本，同样使用系统临时目录隔离数据、不触碰 `backend/data`：
+
+```bash
+node scripts/smoke-moderation.mjs
+```
+
+覆盖 22 项断言：提交举报、重复举报与自举报拦截、后台举报列表与状态流转、下架被举报内容、设置 / 提前解除功能限制、`40301` 写接口拦截、删除评价与评分重算、内容管理读取 `REVIEW`。
+
 ## 五、统一约定
 
 ### 响应结构
@@ -108,6 +116,7 @@ npm run smoke
 | 40100 | 401 | 未登录或 token 失效 |
 | 40101 | 401 | 账号或密码错误 |
 | 40300 | 403 | 无权限（非创建者、非成员等） |
+| 40301 | 403 | 账号功能受限（发言 / 合作 / 发布被限制，见第七节） |
 | 40400 | 404 | 资源不存在 |
 | 40901 | 409 | 重复操作（重复收藏、重复申请、重复评价） |
 | 40902 | 409 | 状态不允许（已关闭、已满员、已完成） |
@@ -162,16 +171,32 @@ npm run smoke
 | PATCH | `/users/:id/password` | 重置用户密码（6-32 位，不记录明文） |
 | DELETE | `/users/:id` | 彻底删除账号，body 需 `{ "confirmAccount": "账号名" }` |
 | POST | `/users/:id/purge-content` | 清空该用户内容，保留账号 |
-| GET | `/content` | 内容总览，`type` 取 `SKILL` / `DEMAND` / `PROJECT` |
-| DELETE | `/content/:type/:id` | 删除单条内容及其子记录 |
+| GET | `/content` | 内容总览，`type` 取 `SKILL` / `DEMAND` / `PROJECT` / `REVIEW` |
+| DELETE | `/content/:type/:id` | 删除单条内容及其子记录；`REVIEW` 走软删 |
+| GET | `/users/:id/reviews` | 按用户查看其发出的评价记录（分页） |
+| GET | `/users/:id/restrictions` | 查看该账号当前生效的功能限制 |
+| GET | `/reviews` | 评价记录列表，支持 `userId`、`keyword`、分页 |
+| DELETE | `/reviews/:id` | 删除某条评价（软删 + 重算评分） |
+| GET | `/reports` | 举报列表，支持 `status`、`targetType`、`keyword`、分页 |
+| GET | `/reports/:id` | 举报详情 |
+| PATCH | `/reports/:id` | 处理举报：`REVIEWING` / `RESOLVE` / `REJECT`，可附 `note` |
+| POST | `/reports/:id/remove-target` | 核实后下架被举报内容，举报自动置为已处理 |
+| GET | `/bans` | 功能限制记录，`status` 取 `ACTIVE` / `EXPIRED` / `LIFTED` |
+| POST | `/bans` | 设置限制：`{ userId, capabilities, expiresAt, reason }` |
+| POST | `/bans/lift-user` | 按用户提前解除：`{ userId, note }` |
+| POST | `/bans/:id/lift` | 提前解除某条记录：`{ note }` |
 | GET | `/logs` | 后台操作日志，分页 |
+
+学生端另有 `POST /api/reports`、`GET /api/reports/mine`、`GET /api/me/restrictions`，完整字段与约束见 `API.md` 第 13 节。
 
 ### 删除与密码的处理方式
 
 - **密码不可逆**：库里是 bcrypt 单向哈希，后台只展示 `$2b$10$WjIr…` 这样的前 12 位片段，用来证明「确实加密了」；忘记密码只能重置，任何人（包括管理员）都拿不到明文。
-- **彻底删除**：先把要删的行按集合写成 JSON 落到 `backend/backups/admin-<动作>-<时间戳>/`，备份成功后才真删；备份失败直接中止。删除账号会级联清理资料、技能、作品、需求、申请、项目、角色、成员、会话、消息、收藏、评价、通知、认证等 18 个集合。
+- **彻底删除**：先把要删的行按集合写成 JSON 落到 `backend/backups/admin-<动作>-<时间戳>/`，备份成功后才真删；备份失败直接中止。删除账号会级联清理资料、技能、作品、需求、申请、项目、角色、成员、会话、消息、收藏、评价、通知、认证、举报、功能限制等 20 个集合。
 - **二次确认**：删除账号要求请求体里的 `confirmAccount` 与账号名一致，前端则要求手动把账号名打一遍。
-- **操作留痕**：登录、改密码、重置用户密码、删账号、清空内容、删内容都会写 `adminLogs`，记录管理员、对象、IP 与时间；不记录浏览行为。
+- **评价删除采用软删**：置 `status = HIDDEN` + `deletedAt`，不物理删除。唯一性检查不区分状态，硬删会让用户重复评价同一合作；删除后自动重算被评价人的总评与维度均分。
+- **功能限制不是停用账号**：`userBans` 集合按 `SPEAK` / `COOPERATE` / `PUBLISH` 三个维度拦写接口（返回 `40301`），用户仍能登录与浏览；每条限制可单独设置 `expiresAt`，留空为永久，到期读时判定，支持提前解除。
+- **操作留痕**：登录、改密码、重置用户密码、删账号、清空内容、删内容、删评价、处理举报、下架内容、设置 / 解除功能限制都会写 `adminLogs`，记录管理员、对象、IP 与时间；不记录浏览行为。
 
 ## 八、生产部署（Windows 服务器）
 

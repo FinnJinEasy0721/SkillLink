@@ -100,6 +100,33 @@ export function createAdminController({ adminService }) {
       success(res, data, "内容已删除");
     }),
 
+    listUserReviews: asyncHandler(async (req, res) => {
+      const data = await adminService.listUserReviews(req.params.id, {
+        page: req.query?.page,
+        pageSize: req.query?.pageSize,
+      });
+      success(res, data);
+    }),
+
+    listReviews: asyncHandler(async (req, res) => {
+      const data = await adminService.listReviews({
+        userId: req.query?.userId,
+        keyword: req.query?.keyword,
+        page: req.query?.page,
+        pageSize: req.query?.pageSize,
+      });
+      success(res, data);
+    }),
+
+    deleteReview: asyncHandler(async (req, res) => {
+      const data = await adminService.deleteReview({
+        id: req.params.id,
+        admin: actor(req),
+        ip: ip(req),
+      });
+      success(res, data, "评价已删除");
+    }),
+
     listLogs: asyncHandler(async (req, res) => {
       success(
         res,

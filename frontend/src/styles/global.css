@@ -716,6 +716,32 @@ ol {
   height: 100%;
 }
 
+/* 匿名头像：沿用用户原有配色，只把图案换成「匿」字 */
+.avatar--masked {
+  box-shadow: inset 0 0 0 1px rgba(23, 42, 74, 0.08);
+}
+
+/* 可点头像：进入对方个人主页 */
+.avatar-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--ease),
+    box-shadow 0.16s var(--ease);
+}
+
+.avatar-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.avatar-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 .avatar-stack {
   display: flex;
   align-items: center;

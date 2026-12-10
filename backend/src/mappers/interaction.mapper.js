@@ -1,3 +1,4 @@
+import { toAnonymousReviewer } from "../utils/anonymize.js";
 import { toUserSummary } from "./user.mapper.js";
 
 export function toNotification(notification) {
@@ -13,12 +14,13 @@ export function toNotification(notification) {
   };
 }
 
-export function toReview({ review, reviewer, reviewerProfile, reviewerVerification, reviewee, revieweeProfile, revieweeVerification }) {
+export function toReview({ review, reviewer, reviewerProfile, reviewee, revieweeProfile, revieweeVerification }) {
   return {
     id: review.id,
     targetType: review.targetType,
     targetId: review.targetId,
-    reviewer: toUserSummary(reviewer, reviewerProfile, reviewerVerification),
+    // 评价者一律匿名（含被评价人本人）：只给打码姓名与头像配色，不给 id 与资料
+    reviewer: toAnonymousReviewer(reviewer, reviewerProfile),
     reviewee: toUserSummary(reviewee, revieweeProfile, revieweeVerification),
     rating: review.rating,
     // 旧评价只有总评没有分项，返回 null 让前端只展示星级，不伪造维度数据

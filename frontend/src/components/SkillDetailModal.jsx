@@ -7,18 +7,21 @@ import {
   Clock3,
   Layers3,
   MessageCircle,
+  ShieldAlert,
   Star,
 } from "lucide-react";
 import Modal from "./Modal";
 import Avatar from "./Avatar";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { useReport } from "../context/ReportContext";
 import { conversationApi, favoriteApi } from "../api";
 
 export default function SkillDetailModal({ skill, open, onClose }) {
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
   const { showToast } = useToast();
+  const { openReport } = useReport();
   const [favoriting, setFavoriting] = useState(false);
   const [favorited, setFavorited] = useState(Boolean(skill?.isFavorite));
   const [contacting, setContacting] = useState(false);
@@ -131,15 +134,38 @@ export default function SkillDetailModal({ skill, open, onClose }) {
               {skill.status}
             </span>
           </div>
-          <div className="skill-detail-hero__person">
+          <div
+            className={`skill-detail-hero__person ${skill.ownerId ? "is-link" : ""}`.trim()}
+            role={skill.ownerId ? "link" : undefined}
+            tabIndex={skill.ownerId ? 0 : undefined}
+            title={skill.ownerId ? `查看 ${skill.name} 的个人主页` : undefined}
+            onClick={(event) => {
+              if (!skill.ownerId) return;
+              event.preventDefault();
+              event.stopPropagation();
+              onClose?.();
+              navigate(`/users/${skill.ownerId}`);
+            }}
+            onKeyDown={(event) => {
+              if (!skill.ownerId) return;
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              event.stopPropagation();
+              onClose?.();
+              navigate(`/users/${skill.ownerId}`);
+            }}
+          >
             <Avatar variant={skill.avatar} name={skill.name} size={76} decorative />
             <div>
               <h2>{skill.name}</h2>
               <p>{skill.major}</p>
-              <span className="verified-line">
-                <BadgeCheck size={15} />
-                已通过校园认证
-              </span>
+              {/* 只有确实认证过才展示徽章；离线 mock 无该字段时按已认证处理 */}
+              {(!skill.verificationStatus || skill.verificationStatus === "VERIFIED") && (
+                <span className="verified-line">
+                  <BadgeCheck size={15} />
+                  已通过校园认证
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -199,6 +225,20 @@ export default function SkillDetailModal({ skill, open, onClose }) {
       </div>
 
       <div className="detail-actions">
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() =>
+            openReport({
+              targetType: "SKILL",
+              targetId: skill.id,
+              targetTitle: skill.title,
+            })
+          }
+        >
+          <ShieldAlert size={16} />
+          举报
+        </button>
         <button
           type="button"
           className={`btn ${favorited ? "btn--soft is-favorited" : "btn--outline"}`}

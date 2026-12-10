@@ -6,6 +6,7 @@ import config from "./config/index.js";
 import { createControllers } from "./controllers/index.js";
 import { createApiRouter } from "./routes/index.js";
 import { createAuthMiddleware } from "./middlewares/auth.js";
+import { createCapabilityMiddleware } from "./middlewares/capability.js";
 import { requestContext } from "./middlewares/requestContext.js";
 import { securityHeaders } from "./middlewares/securityHeaders.js";
 import {
@@ -133,6 +134,9 @@ export function createApp(container, options = {}) {
   );
 
   const auth = createAuthMiddleware(repositories);
+  const requireCapability = createCapabilityMiddleware({
+    banRepository: repositories.banRepository,
+  });
   const controllers = createControllers(services);
 
   app.use(
@@ -143,6 +147,7 @@ export function createApp(container, options = {}) {
         authenticate: auth.authenticate,
         optionalAuth: auth.optionalAuth,
         authenticateAdmin: auth.authenticateAdmin,
+        requireCapability,
         loginRateLimiter: createLoginRateLimiter(),
         registerRateLimiter: createRegisterRateLimiter(),
       },

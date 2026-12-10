@@ -52,4 +52,18 @@ P1,评价,GET,/api/me/reviewable,我的待评价合作清单,是
 P2,上传,POST,/api/uploads,上传图片/附件,是
 P2,认证,POST,/api/auth/register,注册账号,否
 P2,认证,POST,/api/auth/campus-verification,提交校园认证,是
-P2,举报,POST,/api/reports,举报用户/内容,是
+P2,举报,POST,/api/reports,提交举报（技能/需求/项目/评价/主页/账号/私信）,是
+P2,举报,GET,/api/reports/mine,我的举报记录与处理结果,是
+P2,限制,GET,/api/me/restrictions,查询本人账号的功能限制状态,是
+P1,后台评价,GET,/api/admin/users/:id/reviews,按用户查看其发出的评价记录,是
+P1,后台评价,GET,/api/admin/reviews,评价记录列表（支持 userId 与 keyword）,是
+P1,后台评价,DELETE,/api/admin/reviews/:id,删除某条评价（软删并重算评分）,是
+P1,后台限制,GET,/api/admin/users/:id/restrictions,查看某账号功能限制状态,是
+P1,后台举报,GET,/api/admin/reports,举报列表（status/targetType/keyword 筛选）,是
+P1,后台举报,GET,/api/admin/reports/:id,举报详情,是
+P1,后台举报,PATCH,/api/admin/reports/:id,处理举报（处理中/核实/驳回）,是
+P1,后台举报,POST,/api/admin/reports/:id/remove-target,下架被举报内容,是
+P1,后台限制,GET,/api/admin/bans,功能限制记录列表,是
+P1,后台限制,POST,/api/admin/bans,设置功能限制（能力维度 + 解除时间）,是
+P1,后台限制,POST,/api/admin/bans/lift-user,按用户提前解除限制,是
+P1,后台限制,POST,/api/admin/bans/:id/lift,提前解除某条限制记录,是

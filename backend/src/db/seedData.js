@@ -575,6 +575,7 @@ export function buildSeedData() {
     notifications,
     attachments: [],
     reports: [],
+    userBans: [],
     tokenRevocations: [],
     _generatedAt: at(0),
   };

@@ -11,6 +11,7 @@ import "./styles/projects.css";
 import "./styles/auth.css";
 import "./styles/profile.css";
 import "./styles/reviews.css";
+import "./styles/report.css";
 import "./styles/messages.css";
 import "./styles/records.css";
 import "./styles/legal.css";

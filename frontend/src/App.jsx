@@ -19,9 +19,12 @@ import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminUserDetailPage from "./pages/admin/AdminUserDetailPage";
 import AdminContentPage from "./pages/admin/AdminContentPage";
 import AdminLogsPage from "./pages/admin/AdminLogsPage";
+import AdminReportsPage from "./pages/admin/AdminReportsPage";
+import AdminBansPage from "./pages/admin/AdminBansPage";
 import { AuthProvider } from "./context/AuthContext";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 import { ToastProvider } from "./context/ToastContext";
+import { ReportProvider } from "./context/ReportContext";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -37,8 +40,9 @@ export default function App() {
       <ScrollToTop />
       <AuthProvider>
         <ToastProvider>
-          <AdminAuthProvider>
-            <Routes>
+          <ReportProvider>
+            <AdminAuthProvider>
+              <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -63,12 +67,15 @@ export default function App() {
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route path="users/:id" element={<AdminUserDetailPage />} />
                 <Route path="content" element={<AdminContentPage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
+                <Route path="bans" element={<AdminBansPage />} />
                 <Route path="logs" element={<AdminLogsPage />} />
               </Route>
 
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </AdminAuthProvider>
+          </ReportProvider>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

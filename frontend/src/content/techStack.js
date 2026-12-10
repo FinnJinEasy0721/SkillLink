@@ -2,7 +2,7 @@
  * “查看详细技术栈”弹窗的正文。
  *
  * 写作口径：统一用“使用某技术实现某功能，优势是某某”的句式，把选型与收益讲清楚。
- * 代码块取自本项目里的真实文件（省略处用 `// …` 标注），改实现时记得同步本文件。
+ * 代码块取自交付包里的真实文件（省略处用 `// …` 标注），改实现时记得同步本文件。
  */
 
 export const TECH_META = {
@@ -13,10 +13,10 @@ export const TECH_META = {
 
 /** 顶部四个数字，都是仓库里能数出来的，别随手改大 */
 export const TECH_METRICS = [
-  { value: "26", label: "数据集合" },
-  { value: "77", label: "接口" },
-  { value: "15", label: "业务服务" },
-  { value: "6", label: "中间件" },
+  { value: "27", label: "数据集合" },
+  { value: "92", label: "接口" },
+  { value: "17", label: "业务服务" },
+  { value: "7", label: "中间件" },
 ];
 
 export const TECH_TABS = [
@@ -104,7 +104,7 @@ export const TECH_TABS = [
         kind: "code",
         file: "backend/src/app.js",
         note:
-          "使用中间件链实现请求上下文、安全响应头、CORS、解析与限流的顺序编排；优势是顺序即安全边界，漏挂一个中间件在代码里能直接看出来。",
+          "使用中间件链实现请求上下文、安全响应头、CORS、解析与限流的顺序编排；优势是顺序即安全边界，漏挂一个中间件在代码里能直接看出来。使用 requireCapability 中间件实现按“发言、合作、发布”三个维度拦截受限账号的写操作；优势是限制规则收敛在路由层，业务服务不需要感知封禁状态。",
         code: `app.disable("x-powered-by");
 app.set("trust proxy", config.trustProxy);
 

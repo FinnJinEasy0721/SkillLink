@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import {
   Activity,
   ArrowUpRight,
+  Ban,
+  Flag,
   FolderKanban,
   MessagesSquare,
   ScrollText,
@@ -135,6 +137,18 @@ export default function AdminDashboardPage() {
               <strong>{data.users.activeToday}</strong>
               人
             </span>
+            <Link to="/admin/reports" className="admin-metabar__link">
+              <Flag size={14} />
+              待处理举报
+              <strong>{data.reports?.pending ?? 0}</strong>
+              条
+            </Link>
+            <Link to="/admin/bans" className="admin-metabar__link">
+              <Ban size={14} />
+              生效中限制
+              <strong>{data.restrictions?.active ?? 0}</strong>
+              个
+            </Link>
           </section>
 
           <div className="admin-columns">
